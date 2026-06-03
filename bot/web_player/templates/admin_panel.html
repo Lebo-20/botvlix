@@ -1527,9 +1527,15 @@
     window.addEventListener("DOMContentLoaded", () => {
       // Check query parameter for automatic WebApp bypass auth
       const urlParams = new URLSearchParams(window.location.search);
+      const tokenParam = urlParams.get('token');
       const userIdParam = urlParams.get('user_id');
       
-      if (userIdParam) {
+      if (tokenParam) {
+        sessionToken = tokenParam;
+        localStorage.setItem("teamdl_admin_token", sessionToken);
+        hideLoginOverlay();
+        loadAllPanels();
+      } else if (userIdParam) {
         // Attempt login automatically
         loginWithUserId(userIdParam);
       } else if (sessionToken) {
