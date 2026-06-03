@@ -10,7 +10,7 @@ from bot.database.db_helper import get_cached_video, cache_video
 
 # Concurrency limits for downloading HLS segments
 MAX_CONCURRENT_DOWNLOADS = 10
-TEMP_DIR = r"c:\botvlix\temp"
+TEMP_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "temp"))
 
 os.makedirs(TEMP_DIR, exist_ok=True)
 

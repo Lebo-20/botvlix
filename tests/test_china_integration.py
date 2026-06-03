@@ -4,8 +4,9 @@ import sys
 from dotenv import load_dotenv
 
 # Explicitly load environment configurations
-load_dotenv(dotenv_path=r"c:\botvlix\.env")
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+load_dotenv(dotenv_path=os.path.join(PROJECT_ROOT, ".env"))
+sys.path.append(PROJECT_ROOT)
 
 from bot.database.db_helper import init_db, search_china_dramas_db, get_china_drama
 from bot.handlers.main_handlers import perform_combined_search

@@ -28,20 +28,25 @@ try:
 except Exception as e:
     print(f"[PATCH] Failed to patch aiohttp: {e}")
 
+# Add project root directory to Python search path
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if PROJECT_ROOT not in sys.path:
+    sys.path.append(PROJECT_ROOT)
+
 # Explicitly load .env file from project root
-load_dotenv(dotenv_path=r"c:\botvlix\.env")
+ENV_PATH = os.path.join(PROJECT_ROOT, ".env")
+load_dotenv(dotenv_path=ENV_PATH)
 
 from aiogram import Bot, Dispatcher
-import sys
-# Add project root directory to Python search path
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from bot.database.db_helper import init_db
 from bot.handlers.main_handlers import router
 from bot.web_player.server import app
 
-CLOUDFLARED_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "cloudflared.exe")
-ENV_PATH = r"c:\botvlix\.env"
+if sys.platform.startswith("win"):
+    CLOUDFLARED_PATH = os.path.join(PROJECT_ROOT, "cloudflared.exe")
+else:
+    CLOUDFLARED_PATH = os.path.join(PROJECT_ROOT, "cloudflared")
 
 def update_env_play_domain(new_url: str):
     """Update PLAY_DOMAIN value in .env file and os.environ."""

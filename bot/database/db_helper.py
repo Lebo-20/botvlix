@@ -7,6 +7,12 @@ from bot.database.models import Base, User, WatchHistory, Favorite, MessageCache
 # Load environment configuration
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///c:/botvlix/database.db")
 
+# Dynamically translate Windows SQLite path to local project root on Linux/macOS
+if DATABASE_URL.startswith("sqlite:///c:/botvlix/") and os.name != 'nt':
+    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    db_filename = DATABASE_URL.split("/")[-1]
+    DATABASE_URL = f"sqlite:///{os.path.join(project_root, db_filename)}"
+
 # Create sqlite engine with some custom optimization headers
 connect_args = {}
 if DATABASE_URL.startswith("sqlite"):
