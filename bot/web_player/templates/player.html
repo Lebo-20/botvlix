@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Short Drama Mini Web Player</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- HLS.js Library -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Outfit"', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #fafafa;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+    
+    /* Elegant Blur Background */
+    .bg-glow {
+      position: absolute;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, rgba(0,0,0,0) 70%);
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Custom Glassmorphism */
+    .glass-panel {
+      background: rgba(20, 20, 25, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    
+    .glass-btn {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: scale(1.05);
+    }
+    
+    .glass-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Hide standard HTML5 player controls */
+    video::-webkit-media-controls {
+      display: none !important;
+    }
+    video::-webkit-media-controls-enclosure {
+      display: none !important;
+    }
+
+    /* Subtitle Styling Overlay Container */
+    #subtitle-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      z-index: 40;
+      text-align: center;
+      transition: bottom 0.2s;
+    }
+
+    #subtitle-text {
+      display: inline-block;
+      white-space: pre-wrap;
+      line-height: 1.4;
+      padding: 4px 8px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    /* Custom Range Input Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 9999px;
+      height: 4px;
+      transition: height 0.1s;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #a855f7;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(168, 85, 247, 0.8);
+      transition: transform 0.1s;
+    }
+    
+    input[type="range"]:hover {
+      height: 6px;
+    }
+    
+    input[type="range"]:hover::-webkit-slider-thumb {
+      transform: scale(1.3);
+    }
+
+    /* Video Fitting Container Modes */
+    .video-fit-standard {
+      object-fit: contain;
+    }
+
+    .video-fit-stretch {
+      object-fit: fill;
+    }
+
+    .video-fit-cover {
+      object-fit: cover;
+    }
+    
+    /* Blurred duplicate background for portrait video */
+    #blurred-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(30px) brightness(0.3);
+      z-index: 5;
+      pointer-events: none;
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center select-none overflow-hidden relative">
+  <div class="bg-glow"></div>
+
+  <!-- Blurred Portrait Background -->
+  <img id="blurred-bg" src="" class="hidden" alt="Blurred BG">
+
+  <!-- Main Container -->
+  <div class="w-full h-full flex flex-col items-center justify-center relative z-10 overflow-hidden">
+    
+    <!-- Header Bar (Glassmorphic) -->
+    <div id="player-header" class="absolute top-0 left-0 right-0 h-16 px-4 flex items-center justify-between z-30 transition-all duration-300 transform translate-y-0 bg-gradient-to-b from-black/80 to-transparent">
+      <button onclick="window.history.back()" class="p-2 rounded-full glass-btn text-white">
+        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+      </button>
+      <div class="flex-1 px-4 text-center">
+        <h1 id="drama-title" class="text-sm font-semibold tracking-wide text-gray-200 truncate">Loading Drama...</h1>
+        <p id="episode-info" class="text-xs text-purple-400 font-bold">Episode -</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="vip-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-widest bg-purple-600 text-white uppercase hidden">VIP</span>
+        <button id="btn-settings" class="p-2 rounded-full glass-btn text-white">
+          <i data-lucide="settings" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Video Area -->
+    <div id="video-container" class="relative w-full h-full flex items-center justify-center bg-black overflow-hidden z-10">
+      
+      <!-- Native HTML5 Video Element -->
+      <video id="player-video" class="w-full h-full video-fit-standard transition-all" playsinline preload="auto">
+        Your browser does not support the HTML5 video tag.
+      </video>
+
+      <!-- Custom Dynamic Subtitle Overlay -->
+      <div id="subtitle-overlay">
+        <span id="subtitle-text"></span>
+      </div>
+
+      <!-- Playback Loading Spinner -->
+      <div id="player-spinner" class="absolute inset-0 flex flex-col items-center justify-center bg-black/40 backdrop-blur-[2px] z-20 transition-all duration-300">
+        <div class="w-12 h-12 border-4 border-purple-500/20 border-t-purple-500 rounded-full animate-spin"></div>
+        <p class="mt-4 text-xs font-semibold text-purple-300 tracking-wider">Memuat media streaming...</p>
+      </div>
+
+      <!-- Error Screen -->
+      <div id="error-screen" class="absolute inset-0 flex flex-col items-center justify-center bg-zinc-950/90 z-40 hidden px-6 text-center">
+        <div class="w-16 h-16 bg-red-950/50 border border-red-500/30 rounded-full flex items-center justify-center text-red-500 mb-4 animate-bounce">
+          <i data-lucide="alert-triangle" class="w-8 h-8"></i>
+        </div>
+        <h2 id="error-title" class="text-lg font-bold text-red-400">Gagal Memutar Video</h2>
+        <p id="error-message" class="text-sm text-gray-400 mt-2 max-w-sm">⚠️ Video tidak dapat diputar. Silakan coba server lain.</p>
+        <button id="btn-reload" class="mt-6 px-5 py-2.5 bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-bold rounded-xl text-sm transition-all shadow-lg shadow-purple-600/30 flex items-center gap-2">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i> Muat Ulang Server
+        </button>
+      </div>
+
+      <!-- Big Double Click/Tap Fast Seek indicators -->
+      <div id="seek-indicator-left" class="absolute left-1/4 top-1/2 -translate-y-1/2 -translate-x-1/2 flex flex-col items-center opacity-0 pointer-events-none transition-all duration-300 scale-50">
+        <div class="w-16 h-16 bg-black/60 rounded-full flex items-center justify-center text-purple-400 mb-2">
+          <i data-lucide="chevrons-left" class="w-8 h-8 animate-pulse"></i>
+        </div>
+        <span class="text-xs font-bold text-purple-400">-10 detik</span>
+      </div>
+      
+      <div id="seek-indicator-right" class="absolute right-1/4 top-1/2 -translate-y-1/2 translate-x-1/2 flex flex-col items-center opacity-0 pointer-events-none transition-all duration-300 scale-50">
+        <div class="w-16 h-16 bg-black/60 rounded-full flex items-center justify-center text-purple-400 mb-2">
+          <i data-lucide="chevrons-right" class="w-8 h-8 animate-pulse"></i>
+        </div>
+        <span class="text-xs font-bold text-purple-400">+10 detik</span>
+      </div>
+
+      <!-- Tap to toggle controls area -->
+      <div id="touch-area" class="absolute inset-0 z-20 cursor-pointer"></div>
+
+      <!-- Big Center Play/Pause Indicator -->
+      <button id="center-play-btn" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 bg-purple-600/90 text-white rounded-full flex items-center justify-center transition-all duration-300 scale-90 opacity-0 pointer-events-none z-30 shadow-lg shadow-purple-600/40">
+        <i id="center-play-icon" data-lucide="play" class="w-10 h-10 fill-white translate-x-0.5"></i>
+      </button>
+
+      <!-- Auto Resume Toast -->
+      <div id="resume-toast" class="absolute bottom-28 left-4 right-4 md:left-auto md:right-4 md:w-80 glass-panel p-4 rounded-2xl z-30 transition-all duration-500 transform translate-y-40 opacity-0 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-purple-950/50 border border-purple-500/30 rounded-xl flex items-center justify-center text-purple-400">
+            <i data-lucide="history" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-white">Auto Resume</h4>
+            <p class="text-[10px] text-gray-400 mt-0.5">Lanjutkan menonton dari <span id="resume-time" class="text-purple-400 font-bold">00:00</span>?</p>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-resume-no" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-gray-300 transition-all">Batal</button>
+          <button id="btn-resume-yes" class="px-3.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-xs font-bold text-white transition-all shadow-md shadow-purple-600/20">Ya</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Custom Control Panels -->
+    <div id="player-controls" class="absolute bottom-0 left-0 right-0 p-4 pb-6 flex flex-col gap-4 z-30 transition-all duration-300 transform translate-y-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent">
+      
+      <!-- Progress Bar Slider -->
+      <div class="flex items-center gap-3 w-full">
+        <span id="current-time-display" class="text-[11px] font-semibold text-gray-400 tabular-nums">00:00</span>
+        <div class="flex-1 relative flex items-center group">
+          <input id="progress-slider" type="range" min="0" max="100" value="0" class="w-full cursor-pointer relative z-10">
+        </div>
+        <span id="duration-display" class="text-[11px] font-semibold text-gray-400 tabular-nums">00:00</span>
+      </div>
+
+      <!-- Controls Row -->
+      <div class="flex items-center justify-between w-full">
+        <!-- Left Tools: Prev, SeekBack, Play/Pause, SeekForward, Next -->
+        <div class="flex items-center gap-1 sm:gap-2">
+          <button id="btn-prev-ep" class="p-2 rounded-full glass-btn text-white disabled:opacity-30 disabled:pointer-events-none" title="Previous Episode">
+            <i data-lucide="skip-back" class="w-5 h-5"></i>
+          </button>
+          <button id="btn-rewind" class="p-2 rounded-full glass-btn text-white" title="Rewind 10s">
+            <i data-lucide="chevrons-left" class="w-5 h-5"></i>
+          </button>
+          <button id="btn-play-pause" class="p-3 bg-purple-600 hover:bg-purple-700 active:scale-95 text-white rounded-full transition-all shadow-md shadow-purple-600/30 flex items-center justify-center">
+            <i id="play-icon" data-lucide="play" class="w-5 h-5 fill-white translate-x-0.5"></i>
+          </button>
+          <button id="btn-forward" class="p-2 rounded-full glass-btn text-white" title="Forward 10s">
+            <i data-lucide="chevrons-right" class="w-5 h-5"></i>
+          </button>
+          <button id="btn-next-ep" class="p-2 rounded-full glass-btn text-white disabled:opacity-30 disabled:pointer-events-none" title="Next Episode">
+            <i data-lucide="skip-forward" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Right Tools: Volume, Fit, Resolution, Fullscreen -->
+        <div class="flex items-center gap-2">
+          <!-- Volume Tool -->
+          <div class="flex items-center gap-1 group relative">
+            <button id="btn-volume" class="p-2 rounded-full glass-btn text-white">
+              <i id="volume-icon" data-lucide="volume-2" class="w-5 h-5"></i>
+            </button>
+            <input id="volume-slider" type="range" min="0" max="1" step="0.1" value="0.8" class="w-0 scale-0 origin-right opacity-0 group-hover:w-20 group-hover:scale-100 group-hover:opacity-100 transition-all duration-300 cursor-pointer">
+          </div>
+
+          <!-- Fit Screen Aspect Button -->
+          <button id="btn-fit" class="p-2 rounded-full glass-btn text-white" title="Ganti Aspek Rasio">
+            <i data-lucide="expand" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Quality Selection Button -->
+          <div class="relative">
+            <button id="btn-quality" class="p-2 rounded-full glass-btn text-white flex items-center gap-1 text-[10px] font-extrabold tracking-wider bg-zinc-900 border border-zinc-800">
+              AUTO
+            </button>
+            <!-- Quality Popup -->
+            <div id="quality-menu" class="absolute bottom-12 right-0 glass-panel rounded-xl py-1.5 w-32 hidden z-40 text-xs font-semibold text-gray-300">
+              <button data-quality="auto" class="w-full text-left px-4 py-2 hover:bg-purple-600 hover:text-white flex items-center justify-between">Auto <i data-lucide="check" class="w-3.5 h-3.5 ml-2 hidden"></i></button>
+            </div>
+          </div>
+
+          <!-- Fullscreen Toggle -->
+          <button id="btn-fullscreen" class="p-2 rounded-full glass-btn text-white" title="Toggle Fullscreen">
+            <i id="fullscreen-icon" data-lucide="maximize" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Subtitle Customizer Modal (Settings Panel) -->
+    <div id="settings-modal" class="absolute inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 p-4">
+      <div class="w-full max-w-sm glass-panel p-6 rounded-3xl flex flex-col gap-5 transform translate-y-8 transition-all duration-300">
+        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="sliders" class="w-5 h-5 text-purple-400"></i>
+            <h3 class="text-base font-bold text-white tracking-wide">Pengaturan Subtitle</h3>
+          </div>
+          <button id="btn-settings-close" class="p-1 rounded-full hover:bg-white/10 text-gray-400 hover:text-white transition-all">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Settings Options -->
+        <div class="flex flex-col gap-4 overflow-y-auto max-h-[60vh] pr-1">
+          <!-- Font Selection -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-bold text-gray-400">Gaya Font Subtitle</label>
+            <select id="set-font" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
+              <option value="Standard Symbols PS">Standard Symbols PS (Default)</option>
+              <option value="Inter">Inter</option>
+              <option value="Outfit">Outfit</option>
+              <option value="Arial">Arial</option>
+              <option value="Roboto">Roboto</option>
+            </select>
+          </div>
+
+          <!-- Color & Background -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs font-bold text-gray-400">Warna Font</label>
+              <select id="set-color" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
+                <option value="White">Putih</option>
+                <option value="Yellow">Kuning</option>
+                <option value="Cyan">Cyan</option>
+                <option value="Green">Hijau</option>
+                <option value="Red">Merah</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs font-bold text-gray-400">Background</label>
+              <select id="set-bg" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
+                <option value="Transparent">Transparan</option>
+                <option value="Semi-Transparent">Redup</option>
+                <option value="Black">Hitam Pekat</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Size & Outline -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs font-bold text-gray-400">Ukuran Teks</label>
+              <select id="set-size" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
+                <option value="8">Kecil (8)</option>
+                <option value="10">Standar (10)</option>
+                <option value="12">Sedang (12)</option>
+                <option value="14">Besar (14)</option>
+                <option value="18">Ekstra Besar (18)</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs font-bold text-gray-400">Ketebalan Garis</label>
+              <select id="set-outline" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
+                <option value="0">Tanpa Garis</option>
+                <option value="1">Ketebalan 1 (Hitam)</option>
+                <option value="2">Ketebalan 2 (Hitam)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Vertical Offset & Language -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs font-bold text-gray-400">Posisi Vertikal</label>
+              <select id="set-offset" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
+                <option value="90">Bawah (90%)</option>
+                <option value="80">Sedang (80%)</option>
+                <option value="50">Tengah (50%)</option>
+                <option value="15">Atas (15%)</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs font-bold text-gray-400">Bahasa Subtitle</label>
+              <select id="set-lang" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
+                <option value="in">Bahasa Indonesia</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Drop Shadow Toggle -->
+          <div class="flex items-center justify-between py-2 border-t border-white/5 mt-1">
+            <div class="flex flex-col">
+              <span class="text-xs font-bold text-white">Efek Shadow Teks</span>
+              <span class="text-[10px] text-gray-400">Berikan bayangan lembut di belakang huruf</span>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="set-shadow" type="checkbox" checked class="sr-only peer">
+              <div class="w-11 h-6 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-300 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <button id="btn-save-settings" class="w-full py-3 bg-purple-600 hover:bg-purple-700 active:scale-[0.98] text-white font-bold rounded-2xl text-xs transition-all shadow-md shadow-purple-600/20 flex items-center justify-center gap-2">
+          <i data-lucide="check-check" class="w-4 h-4"></i> Terapkan Pengaturan
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // URL Query Parameter Helpers
+    const urlParams = new URLSearchParams(window.location.search);
+    const userId = urlParams.get('user_id') || '{{ user_id }}';
+    const platform = urlParams.get('platform') || '{{ media_type }}';
+    const platformName = urlParams.get('platform_name') || '{{ name }}';
+    const dramaId = urlParams.get('drama_id') || '';
+    const dramaTitle = urlParams.get('drama_title') || '{{ name }}';
+    const episodeId = urlParams.get('episode_id') || '{{ episode }}';
+    const streamUrl = urlParams.get('stream_url') || '{{ qualities[0].proxy_url if qualities else "" }}';
+    const subtitleUrl = urlParams.get('subtitle_url') || '{{ subtitles[0].url if subtitles else "" }}';
+    const prevEpUrl = '{{ prev_episode_url or "" }}';
+    const nextEpUrl = '{{ next_episode_url or "" }}';
+    const episodesList = [{% for ep in episodes %}{title: "{{ ep.title }}", episode_num: {{ ep.episode_num }}, url: "{{ ep.url }}", is_active: {{ 'true' if ep.is_active else 'false' }}}{% if not loop.last %},{% endif %}{% endfor %}];
+    const isVip = urlParams.get('vip') === '1';
+    const lastPosition = parseFloat(urlParams.get('last_position') || '{{ last_position }}');
+    const platformType = urlParams.get('type') || '{{ media_type }}'; // DRACHIN/SNSSB/DRACINEMA type
+
+    console.log('Player parameters:', {
+      userId, platform, platformName, dramaId, dramaTitle, episodeId, 
+      streamUrl, subtitleUrl, isVip, platformType, prevEpUrl, nextEpUrl
+    });
+
+    // DOM Elements
+    const video = document.getElementById('player-video');
+    const playPauseBtn = document.getElementById('btn-play-pause');
+    const playIcon = document.getElementById('play-icon');
+    const currentDisplay = document.getElementById('current-time-display');
+    const durationDisplay = document.getElementById('duration-display');
+    const progressSlider = document.getElementById('progress-slider');
+    const volumeBtn = document.getElementById('btn-volume');
+    const volumeIcon = document.getElementById('volume-icon');
+    const volumeSlider = document.getElementById('volume-slider');
+    const fullscreenBtn = document.getElementById('btn-fullscreen');
+    const fullscreenIcon = document.getElementById('fullscreen-icon');
+    const qualityBtn = document.getElementById('btn-quality');
+    const qualityMenu = document.getElementById('quality-menu');
+    const btnFit = document.getElementById('btn-fit');
+    
+    const settingsBtn = document.getElementById('btn-settings');
+    const settingsModal = document.getElementById('settings-modal');
+    const settingsModalContent = settingsModal.querySelector('div');
+    const settingsCloseBtn = document.getElementById('btn-settings-close');
+    const btnSaveSettings = document.getElementById('btn-save-settings');
+    
+    // Subtitle Inputs
+    const setFont = document.getElementById('set-font');
+    const setColor = document.getElementById('set-color');
+    const setBg = document.getElementById('set-bg');
+    const setSize = document.getElementById('set-size');
+    const setOutline = document.getElementById('set-outline');
+    const setOffset = document.getElementById('set-offset');
+    const setLang = document.getElementById('set-lang');
+    const setShadow = document.getElementById('set-shadow');
+    const subtitleOverlay = document.getElementById('subtitle-overlay');
+    const subtitleText = document.getElementById('subtitle-text');
+
+    // Indicator Elements
+    const spinner = document.getElementById('player-spinner');
+    const errorScreen = document.getElementById('error-screen');
+    const errorMsg = document.getElementById('error-message');
+    const btnReload = document.getElementById('btn-reload');
+    const centerPlayBtn = document.getElementById('center-play-btn');
+    const centerPlayIcon = document.getElementById('center-play-icon');
+    const seekIndicatorLeft = document.getElementById('seek-indicator-left');
+    const seekIndicatorRight = document.getElementById('seek-indicator-right');
+    const resumeToast = document.getElementById('resume-toast');
+    const resumeTimeSpan = document.getElementById('resume-time');
+    const btnResumeNo = document.getElementById('btn-resume-no');
+    const btnResumeYes = document.getElementById('btn-resume-yes');
+    
+    const header = document.getElementById('player-header');
+    const controls = document.getElementById('player-controls');
+    const blurredBg = document.getElementById('blurred-bg');
+
+    // State Variables
+    let hls = null;
+    let controlsTimer = null;
+    let areControlsVisible = true;
+    let subtitleTracks = [];
+    let activeSubtitles = [];
+    let watchHistoryThrottleTimer = null;
+    
+    // Subtitle Style Customization State
+    let subtitleStyle = {
+      font: urlParams.get('font') || 'Standard Symbols PS',
+      size: parseInt(urlParams.get('size') || '10'),
+      color: urlParams.get('color') || 'White',
+      background: urlParams.get('bg') || 'Transparent',
+      outlineSize: parseInt(urlParams.get('out_size') || '1'),
+      outlineColor: urlParams.get('out_color') || 'Black',
+      shadow: parseInt(urlParams.get('shadow') || '1') === 1,
+      offset: parseInt(urlParams.get('offset') || '90'),
+      language: urlParams.get('lang') || 'in'
+    };
+
+    // 1. Initial UI Setup
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      setupMetadata();
+      setupSubStyleSelectInputs();
+      applySubtitleStyles();
+      initPlayer();
+      setupControlsVisibility();
+    });
+
+    function setupMetadata() {
+      document.getElementById('drama-title').textContent = dramaTitle;
+      document.getElementById('episode-info').textContent = `Episode ${episodeId}`;
+      if (isVip) {
+        document.getElementById('vip-badge').classList.remove('hidden');
+      }
+
+      // Prev & Next Episode triggers
+      const prevBtn = document.getElementById('btn-prev-ep');
+      const nextBtn = document.getElementById('btn-next-ep');
+      
+      if (prevEpUrl) {
+        prevBtn.disabled = false;
+        prevBtn.onclick = () => window.location.href = prevEpUrl;
+      } else {
+        prevBtn.disabled = true;
+      }
+      
+      if (nextEpUrl) {
+        nextBtn.disabled = false;
+        nextBtn.onclick = () => window.location.href = nextEpUrl;
+      } else {
+        nextBtn.disabled = true;
+      }
+    }
+
+    function loadNewEpisode(newEpId) {
+      const targetEp = episodesList.find(e => parseInt(e.episode_num) === parseInt(newEpId));
+      if (targetEp && targetEp.url) {
+        window.location.href = targetEp.url;
+      } else {
+        spinner.classList.remove('opacity-0', 'pointer-events-none');
+        window.location.search = `?user_id=${userId}&platform=${platform}&platform_name=${encodeURIComponent(platformName)}&drama_id=${dramaId}&drama_title=${encodeURIComponent(dramaTitle)}&episode_id=${newEpId}&vip=${isVip ? 1 : 0}`;
+      }
+    }
+
+    // Load episode details dynamically if direct URL is missing!
+    async function initPlayer() {
+      let finalStream = streamUrl;
+      let finalSubtitle = subtitleUrl;
+
+      if (!finalStream) {
+        try {
+          let resp;
+          
+          // Handle BotVlix platforms (DRACHIN, SNSSB, DRACINEMA)
+          if (['drachin', 'snssb', 'dracinema'].includes(platformType)) {
+            console.log(`Loading ${platformType} episode:`, {dramaId, episodeId});
+            
+            // Call BotVlix specific API
+            resp = await fetch(`/api/${platformType}/play?id=${dramaId}&episode=${episodeId}&user_id=${userId}`);
+            
+            if (resp.ok) {
+              const resData = await resp.json();
+              finalStream = resData.video_url || resData.stream_url;
+              finalSubtitle = resData.subtitle_url;
+              
+              console.log('BotVlix response:', resData);
+            } else {
+              throw new Error(`${platformType} API gagal: ${resp.status}`);
+            }
+          } else {
+            // Standard episode resolution
+            resp = await fetch(`/api/resolve-episode?platform=${platform}&drama_id=${dramaId}&episode_id=${episodeId}&user_id=${userId}`);
+            
+            if (resp.ok) {
+              const resData = await resp.json();
+              finalStream = resData.stream_url;
+              finalSubtitle = resData.subtitle_url;
+              if (resData.prev_ep) setupMetadataEp('prev', resData.prev_ep);
+              if (resData.next_ep) setupMetadataEp('next', resData.next_ep);
+            } else {
+              throw new Error("API streaming gagal");
+            }
+          }
+        } catch (e) {
+          console.error("Gagal mendapatkan URL Streaming", e);
+          showError(`⚠️ Video tidak dapat diputar. ${e.message}. Silakan coba server lain.`);
+          return;
+        }
+      }
+
+      if (finalStream) {
+        console.log('Playing video:', finalStream);
+        playMedia(finalStream);
+        if (finalSubtitle) {
+          loadSubtitles(finalSubtitle);
+        } else {
+          subtitleOverlay.classList.add('hidden');
+        }
+      } else {
+        showError("⚠️ Video tidak dapat diputar. Tidak ada URL streaming tersedia.");
+      }
+    }
+
+    function setupMetadataEp(type, id) {
+      const btn = document.getElementById(type === 'prev' ? 'btn-prev-ep' : 'btn-next-ep');
+      if (id) {
+        btn.disabled = false;
+        // override previous click listener
+        btn.onclick = () => loadNewEpisode(id);
+      } else {
+        btn.disabled = true;
+      }
+    }
+
+    // 2. HTML5 & HLS Playback Core
+    function playMedia(source) {
+      spinner.classList.remove('hidden');
+      errorScreen.classList.add('hidden');
+
+      if (source.includes('.m3u8')) {
+        if (Hls.isSupported()) {
+          hls = new Hls({
+            enableWorker: true,
+            lowLatencyMode: true,
+            xhrSetup: (xhr) => {
+              xhr.withCredentials = false;
+            }
+          });
+          
+          hls.loadSource(source);
+          hls.attachMedia(video);
+          
+          hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            spinner.classList.add('hidden');
+            checkAutoResume();
+            video.play().catch(handleAutoPlayBlock);
+          });
+
+          hls.on(Hls.Events.LEVEL_LOADED, (event, data) => {
+            // Adaptive resolution detect
+            const isVertical = data.details.width < data.details.height;
+            toggleBackgroundBlur(isVertical);
+          });
+
+          hls.on(Hls.Events.ERROR, (event, data) => {
+            if (data.fatal) {
+              switch (data.type) {
+                case Hls.ErrorTypes.NETWORK_ERROR:
+                  hls.startLoad();
+                  break;
+                case Hls.ErrorTypes.MEDIA_ERROR:
+                  hls.recoverMediaError();
+                  break;
+                default:
+                  showError("⚠️ Video tidak dapat diputar. Silakan coba server lain.");
+                  hls.destroy();
+                  break;
+              }
+            }
+          });
+          
+          // Build HLS Quality Selector
+          hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            buildQualityMenu();
+          });
+
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          // Native Safari / iOS HLS fallback
+          video.src = source;
+          video.addEventListener('loadedmetadata', () => {
+            spinner.classList.add('hidden');
+            checkAutoResume();
+            const isVertical = video.videoWidth < video.videoHeight;
+            toggleBackgroundBlur(isVertical);
+            video.play().catch(handleAutoPlayBlock);
+          });
+          video.addEventListener('error', () => {
+            showError("⚠️ Video tidak dapat diputar. Silakan coba server lain.");
+          });
+        } else {
+          showError("HLS streaming tidak didukung pada browser ini.");
+        }
+      } else {
+        // Standard MP4 stream
+        video.src = source;
+        video.addEventListener('loadedmetadata', () => {
+          spinner.classList.add('hidden');
+          checkAutoResume();
+          const isVertical = video.videoWidth < video.videoHeight;
+          toggleBackgroundBlur(isVertical);
+          video.play().catch(handleAutoPlayBlock);
+        });
+        video.addEventListener('error', () => {
+          showError("⚠️ Video tidak dapat diputar. Silakan coba server lain.");
+        });
+      }
+    }
+
+    function toggleBackgroundBlur(isVertical) {
+      if (isVertical) {
+        blurredBg.classList.remove('hidden');
+        blurredBg.src = "https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=1000"; // Fallback beautiful gradient cover
+        video.className = "w-auto h-full max-w-full video-fit-standard transition-all relative z-10";
+      } else {
+        blurredBg.classList.add('hidden');
+        video.className = "w-full h-full video-fit-standard transition-all relative z-10";
+      }
+    }
+
+    function handleAutoPlayBlock(e) {
+      console.log("Autoplay blocked by browser. Awaiting click.", e);
+      playIcon.setAttribute('data-lucide', 'play');
+      lucide.createIcons();
+    }
+
+    function showError(message) {
+      spinner.classList.add('hidden');
+      errorScreen.classList.remove('hidden');
+      errorMsg.textContent = message;
+    }
+
+    btnReload.addEventListener('click', () => {
+      initPlayer();
+    });
+
+    // 3. Playback Custom Controls Interactions
+    playPauseBtn.addEventListener('click', togglePlay);
+    video.addEventListener('click', togglePlay);
+    
+    // Tap area for hiding and showing overlays
+    document.getElementById('touch-area').addEventListener('click', () => {
+      toggleControlsVisibility();
+    });
+
+    function togglePlay() {
+      if (video.paused) {
+        video.play();
+        playIcon.setAttribute('data-lucide', 'pause');
+        centerPlayIcon.setAttribute('data-lucide', 'pause');
+        showCenterPlayIndicator();
+      } else {
+        video.pause();
+        playIcon.setAttribute('data-lucide', 'play');
+        centerPlayIcon.setAttribute('data-lucide', 'play');
+        showCenterPlayIndicator();
+      }
+      lucide.createIcons();
+      resetControlsTimer();
+    }
+
+    function showCenterPlayIndicator() {
+      centerPlayBtn.style.opacity = '1';
+      centerPlayBtn.style.transform = 'translate(-50%, -50%) scale(1.1)';
+      setTimeout(() => {
+        centerPlayBtn.style.opacity = '0';
+        centerPlayBtn.style.transform = 'translate(-50%, -50%) scale(0.9)';
+      }, 500);
+    }
+
+    // Time progress
+    video.addEventListener('timeupdate', () => {
+      if (video.duration) {
+        const pct = (video.currentTime / video.duration) * 100;
+        progressSlider.value = pct;
+        currentDisplay.textContent = formatTime(video.currentTime);
+        durationDisplay.textContent = formatTime(video.duration);
+        
+        // Dynamic Subtitle Sync
+        renderActiveSubtitle();
+
+        // Throttle Watch History Save
+        triggerWatchHistorySave();
+      }
+    });
+
+    progressSlider.addEventListener('input', (e) => {
+      if (video.duration) {
+        const target = (e.target.value / 100) * video.duration;
+        video.currentTime = target;
+      }
+    });
+
+    // Format time (MM:SS)
+    function formatTime(seconds) {
+      if (isNaN(seconds)) return "00:00";
+      const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+      const s = Math.floor(seconds % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // Forward & Rewind
+    document.getElementById('btn-rewind').addEventListener('click', () => seek(-10, 'left'));
+    document.getElementById('btn-forward').addEventListener('click', () => seek(10, 'right'));
+
+    function seek(sec, indicatorType) {
+      video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + sec));
+      
+      // Indicators animate
+      const ind = indicatorType === 'left' ? seekIndicatorLeft : seekIndicatorRight;
+      ind.classList.remove('opacity-0', 'scale-50');
+      ind.classList.add('opacity-100', 'scale-100');
+      setTimeout(() => {
+        ind.classList.add('opacity-0', 'scale-50');
+        ind.classList.remove('opacity-100', 'scale-100');
+      }, 600);
+      
+      resetControlsTimer();
+    }
+
+    // Double Tap Fast Seek
+    let lastTapTime = 0;
+    document.getElementById('touch-area').addEventListener('click', (e) => {
+      const currentTime = new Date().getTime();
+      const tapInterval = currentTime - lastTapTime;
+      if (tapInterval < 300 && tapInterval > 0) {
+        const width = window.innerWidth;
+        const x = e.clientX;
+        if (x < width / 3) {
+          seek(-10, 'left');
+        } else if (x > (width * 2) / 3) {
+          seek(10, 'right');
+        }
+      }
+      lastTapTime = currentTime;
+    });
+
+    // 4. Quality Selector (HLS)
+    function buildQualityMenu() {
+      if (!hls) {
+        qualityBtn.classList.add('hidden');
+        return;
+      }
+      
+      // Clear previous except auto
+      qualityMenu.innerHTML = `<button data-quality="auto" class="w-full text-left px-4 py-2 hover:bg-purple-600 hover:text-white flex items-center justify-between">Auto <i data-lucide="check" class="w-3.5 h-3.5 ml-2"></i></button>`;
+      
+      const levels = hls.levels;
+      levels.forEach((level, idx) => {
+        const height = level.height;
+        const btn = document.createElement('button');
+        btn.className = "w-full text-left px-4 py-2 hover:bg-purple-600 hover:text-white flex items-center justify-between";
+        btn.setAttribute('data-quality', idx);
+        btn.innerHTML = `${height}p <i data-lucide="check" class="w-3.5 h-3.5 ml-2 hidden"></i>`;
+        qualityMenu.appendChild(btn);
+      });
+      
+      lucide.createIcons();
+
+      // Listeners
+      qualityMenu.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const qVal = btn.getAttribute('data-quality');
+          if (qVal === 'auto') {
+            hls.currentLevel = -1;
+            qualityBtn.textContent = 'AUTO';
+          } else {
+            const levelIdx = parseInt(qVal);
+            hls.currentLevel = levelIdx;
+            qualityBtn.textContent = `${hls.levels[levelIdx].height}P`;
+          }
+          
+          // Select Check Icon
+          qualityMenu.querySelectorAll('i').forEach(i => i.classList.add('hidden'));
+          btn.querySelector('i').classList.remove('hidden');
+          qualityMenu.classList.add('hidden');
+        });
+      });
+    }
+
+    qualityBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      qualityMenu.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', () => {
+      qualityMenu.classList.add('hidden');
+    });
+
+    // 5. Volume Slider
+    volumeSlider.addEventListener('input', (e) => {
+      video.volume = e.target.value;
+      if (video.volume === 0) {
+        volumeIcon.setAttribute('data-lucide', 'volume-x');
+      } else if (video.volume < 0.5) {
+        volumeIcon.setAttribute('data-lucide', 'volume-1');
+      } else {
+        volumeIcon.setAttribute('data-lucide', 'volume-2');
+      }
+      lucide.createIcons();
+    });
+
+    volumeBtn.addEventListener('click', () => {
+      if (video.muted) {
+        video.muted = false;
+        volumeIcon.setAttribute('data-lucide', 'volume-2');
+        volumeSlider.value = video.volume;
+      } else {
+        video.muted = true;
+        volumeIcon.setAttribute('data-lucide', 'volume-x');
+        volumeSlider.value = 0;
+      }
+      lucide.createIcons();
+    });
+
+    // 6. Fullscreen & Fit Layout
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+    function toggleFullscreen() {
+      const container = document.documentElement;
+      if (!document.fullscreenElement) {
+        container.requestFullscreen().then(() => {
+          fullscreenIcon.setAttribute('data-lucide', 'minimize');
+          lucide.createIcons();
+        }).catch(err => {
+          console.error("Gagal fullscreen", err);
+        });
+      } else {
+        document.exitFullscreen().then(() => {
+          fullscreenIcon.setAttribute('data-lucide', 'maximize');
+          lucide.createIcons();
+        });
+      }
+    }
+
+    // Toggle Fit Screen Aspect mode
+    const fitModes = ['standard', 'cover', 'stretch'];
+    let currFitIdx = 0;
+    btnFit.addEventListener('click', () => {
+      currFitIdx = (currFitIdx + 1) % fitModes.length;
+      const nextMode = fitModes[currFitIdx];
+      
+      video.classList.remove('video-fit-standard', 'video-fit-cover', 'video-fit-stretch');
+      video.classList.add(`video-fit-${nextMode}`);
+      
+      // Toast notification aspect
+      showCenterToast(`Rasio Fit: ${nextMode.toUpperCase()}`);
+    });
+
+    function showCenterToast(text) {
+      let toast = document.getElementById('fit-toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'fit-toast';
+        toast.className = "absolute top-20 left-1/2 -translate-x-1/2 bg-black/80 px-4 py-2 rounded-full text-xs font-bold text-white z-50 pointer-events-none transition-all duration-300 opacity-0 transform -translate-y-4";
+        document.body.appendChild(toast);
+      }
+      toast.textContent = text;
+      toast.classList.remove('opacity-0', '-translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-4');
+      }, 1500);
+    }
+
+    // 7. Dynamic Overlay Autofade Controls
+    function setupControlsVisibility() {
+      resetControlsTimer();
+      
+      // Listen to mousemove or touchstart to reveal
+      document.addEventListener('mousemove', showControls);
+      document.addEventListener('touchstart', showControls);
+    }
+
+    function resetControlsTimer() {
+      if (controlsTimer) clearTimeout(controlsTimer);
+      controlsTimer = setTimeout(hideControls, 3500);
+    }
+
+    function showControls() {
+      if (areControlsVisible) {
+        resetControlsTimer();
+        return;
+      }
+      
+      header.classList.remove('-translate-y-full', 'opacity-0');
+      controls.classList.remove('translate-y-full', 'opacity-0');
+      subtitleOverlay.style.bottom = '84px';
+      
+      areControlsVisible = true;
+      resetControlsTimer();
+    }
+
+    function hideControls() {
+      if (video.paused || !areControlsVisible) return;
+      
+      header.classList.add('-translate-y-full', 'opacity-0');
+      controls.classList.add('translate-y-full', 'opacity-0');
+      subtitleOverlay.style.bottom = '24px';
+      
+      areControlsVisible = false;
+    }
+
+    function toggleControlsVisibility() {
+      if (areControlsVisible) {
+        hideControls();
+      } else {
+        showControls();
+      }
+    }
+
+    // 8. Dynamic Subtitles Engine & Parser
+    async function loadSubtitles(url) {
+      try {
+        console.log(`Loading subtitle from: ${url}`);
+        const resp = await fetch(url);
+        if (resp.ok) {
+          const text = await resp.text();
+          if (text.includes('WEBVTT') || text.includes('X-TIMESTAMP-MAP')) {
+            subtitleTracks = parseVTT(text);
+          } else if (text.includes('-->')) {
+            subtitleTracks = parseSRT(text);
+          } else {
+            throw new Error("Format subtitle tidak didukung");
+          }
+          console.log(`Parsed ${subtitleTracks.length} subtitle tracks successfully`);
+          subtitleOverlay.classList.remove('hidden');
+        } else {
+          throw new Error("HTTP " + resp.status);
+        }
+      } catch (err) {
+        console.warn("Gagal memuat track subtitle", err);
+        showSubtitleError();
+      }
+    }
+
+    function showSubtitleError() {
+      subtitleText.textContent = "⚠️ Subtitle tidak tersedia.";
+      subtitleText.style.color = '#ef4444';
+      subtitleOverlay.classList.remove('hidden');
+      setTimeout(() => {
+        subtitleText.textContent = "";
+        applySubtitleStyles(); // Restore default style variables
+      }, 4000);
+    }
+
+    function parseTime(timeStr) {
+      if (!timeStr) return 0;
+      const parts = timeStr.trim().replace(',', '.').split(':');
+      let sec = 0;
+      if (parts.length === 3) {
+        sec = parseFloat(parts[0]) * 3600 + parseFloat(parts[1]) * 60 + parseFloat(parts[2]);
+      } else if (parts.length === 2) {
+        sec = parseFloat(parts[0]) * 60 + parseFloat(parts[1]);
+      } else {
+        sec = parseFloat(parts[0]);
+      }
+      return isNaN(sec) ? 0 : sec;
+    }
+
+    function parseVTT(vtt) {
+      const lines = vtt.split(/\r?\n/);
+      const subs = [];
+      let currentSub = null;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (line.includes('-->')) {
+          const parts = line.split('-->');
+          const start = parseTime(parts[0].trim());
+          const end = parseTime(parts[1].trim());
+          currentSub = { from: start, to: end, content: '' };
+        } else if (currentSub && line !== '' && !line.match(/^\d+$/) && line !== 'WEBVTT' && !line.startsWith('NOTE')) {
+          const cleaned = line.replace(/<[^>]*>/g, '').replace(/\[.*?\]/g, '').trim();
+          if (cleaned) currentSub.content += (currentSub.content ? '\n' : '') + cleaned;
+        } else if (line === '' && currentSub) {
+          if (currentSub.content) subs.push(currentSub);
+          currentSub = null;
+        }
+      }
+      if (currentSub && currentSub.content) subs.push(currentSub);
+      return subs;
+    }
+
+    function parseSRT(srt) {
+      const lines = srt.split(/\r?\n/);
+      const subs = [];
+      let currentSub = null;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (line.match(/^\d+$/)) {
+          if (currentSub && currentSub.content) subs.push(currentSub);
+          currentSub = { from: 0, to: 0, content: '' };
+        } else if (line.includes('-->')) {
+          const parts = line.split('-->');
+          const start = parseTime(parts[0].trim());
+          const end = parseTime(parts[1].trim());
+          if (!currentSub) currentSub = { from: start, to: end, content: '' };
+          else {
+            currentSub.from = start;
+            currentSub.to = end;
+          }
+        } else if (currentSub && line !== '') {
+          const cleaned = line.replace(/<[^>]*>/g, '').replace(/\[.*?\]/g, '').trim();
+          if (cleaned) currentSub.content += (currentSub.content ? '\n' : '') + cleaned;
+        } else if (line === '' && currentSub) {
+          if (currentSub.content) subs.push(currentSub);
+          currentSub = null;
+        }
+      }
+      if (currentSub && currentSub.content) subs.push(currentSub);
+      return subs;
+    }
+
+    function renderActiveSubtitle() {
+      const now = video.currentTime;
+      const active = subtitleTracks.find(s => now >= s.from && now <= s.to);
+      
+      if (active) {
+        subtitleText.textContent = active.content;
+        subtitleOverlay.classList.remove('hidden');
+      } else {
+        subtitleText.textContent = "";
+      }
+    }
+
+    // 9. Subtitle Styling & Configurator Modal
+    function setupSubStyleSelectInputs() {
+      setFont.value = subtitleStyle.font;
+      setColor.value = subtitleStyle.color;
+      setBg.value = subtitleStyle.background;
+      setSize.value = String(subtitleStyle.size);
+      setOutline.value = String(subtitleStyle.outlineSize);
+      setOffset.value = String(subtitleStyle.offset);
+      setLang.value = subtitleStyle.language;
+      setShadow.checked = subtitleStyle.shadow;
+    }
+
+    function applySubtitleStyles() {
+      // Font Style Map
+      let fontFamily = subtitleStyle.font;
+      if (fontFamily === 'Standard Symbols PS') {
+        fontFamily = '"Courier New", Courier, monospace'; // standard retro style symbols map
+      }
+
+      subtitleText.style.fontFamily = `"${fontFamily}", sans-serif`;
+      subtitleText.style.fontWeight = 'bold';
+      
+      // Color
+      subtitleText.style.color = subtitleStyle.color.toLowerCase();
+      
+      // Size mapping
+      const baseSize = subtitleStyle.size; // in px or scale
+      subtitleText.style.fontSize = `${baseSize * 1.5}px`;
+      
+      // Background styling
+      if (subtitleStyle.background === 'Transparent') {
+        subtitleText.style.backgroundColor = 'transparent';
+      } else if (subtitleStyle.background === 'Semi-Transparent') {
+        subtitleText.style.backgroundColor = 'rgba(0,0,0,0.6)';
+      } else {
+        subtitleText.style.backgroundColor = '#000000';
+      }
+      
+      // Outline properties (stroke)
+      if (subtitleStyle.outlineSize > 0) {
+        subtitleText.style.webkitTextStroke = `${subtitleStyle.outlineSize}px ${subtitleStyle.outlineColor.toLowerCase()}`;
+      } else {
+        subtitleText.style.webkitTextStroke = '0px transparent';
+      }
+      
+      // Drop Shadow
+      if (subtitleStyle.shadow) {
+        subtitleText.style.textShadow = '2px 2px 4px rgba(0, 0, 0, 0.8)';
+      } else {
+        subtitleText.style.textShadow = 'none';
+      }
+      
+      // Vertical Position Offset
+      subtitleOverlay.style.bottom = areControlsVisible ? '84px' : '24px';
+      subtitleOverlay.style.top = subtitleStyle.offset === 50 ? '50%' : (subtitleStyle.offset === 15 ? '15%' : 'auto');
+      if (subtitleStyle.offset === 50) {
+        subtitleOverlay.style.transform = 'translateY(-50%)';
+      } else {
+        subtitleOverlay.style.transform = 'none';
+      }
+    }
+
+    // Modal Control Open
+    settingsBtn.addEventListener('click', () => {
+      settingsModal.classList.remove('opacity-0', 'pointer-events-none');
+      settingsModalContent.classList.remove('translate-y-8');
+      settingsModalContent.classList.add('translate-y-0');
+    });
+    
+    // Modal Control Close
+    settingsCloseBtn.addEventListener('click', closeSettingsModal);
+    
+    function closeSettingsModal() {
+      settingsModal.classList.add('opacity-0', 'pointer-events-none');
+      settingsModalContent.classList.add('translate-y-8');
+      settingsModalContent.classList.remove('translate-y-0');
+    }
+
+    btnSaveSettings.addEventListener('click', () => {
+      subtitleStyle.font = setFont.value;
+      subtitleStyle.color = setColor.value;
+      subtitleStyle.background = setBg.value;
+      subtitleStyle.size = parseInt(setSize.value);
+      subtitleStyle.outlineSize = parseInt(setOutline.value);
+      subtitleStyle.offset = parseInt(setOffset.value);
+      subtitleStyle.language = setLang.value;
+      subtitleStyle.shadow = setShadow.checked;
+      
+      applySubtitleStyles();
+      closeSettingsModal();
+      
+      // Call endpoint to save user-specific sub settings on server
+      saveSubtitleSettingsToServer();
+    });
+
+    async function saveSubtitleSettingsToServer() {
+      try {
+        await fetch('/api/subtitle-settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_id: parseInt(userId),
+            font: subtitleStyle.font,
+            size: subtitleStyle.size,
+            color: subtitleStyle.color,
+            background: subtitleStyle.background,
+            outline_size: subtitleStyle.outlineSize,
+            outline_color: subtitleStyle.outlineColor,
+            shadow: subtitleStyle.shadow ? 1 : 0,
+            offset_val: subtitleStyle.offset,
+            language: subtitleStyle.language
+          })
+        });
+        console.log("Subtitle settings saved to DB");
+      } catch (e) {
+        console.error("Gagal menyimpan subtitle ke server", e);
+      }
+    }
+
+    // 10. Watch History & Auto Resume Popups
+    function checkAutoResume() {
+      if (lastPosition > 10 && lastPosition < video.duration - 10) {
+        // Prompt auto resume
+        const minutes = Math.floor(lastPosition / 60).toString().padStart(2, '0');
+        const seconds = Math.floor(lastPosition % 60).toString().padStart(2, '0');
+        
+        resumeTimeSpan.textContent = `${minutes}:${seconds}`;
+        resumeToast.classList.remove('opacity-0', 'translate-y-40');
+        resumeToast.classList.add('opacity-100', 'translate-y-0');
+        
+        // Auto-dismiss after 6 seconds
+        setTimeout(dismissResumeToast, 6000);
+      }
+    }
+
+    function dismissResumeToast() {
+      resumeToast.classList.add('opacity-0', 'translate-y-40');
+      resumeToast.classList.remove('opacity-100', 'translate-y-0');
+    }
+
+    btnResumeNo.addEventListener('click', () => {
+      dismissResumeToast();
+    });
+    
+    btnResumeYes.addEventListener('click', () => {
+      video.currentTime = lastPosition;
+      dismissResumeToast();
+      // Animate center seek indicators
+      showCenterToast(`Lanjutkan Menonton: ${formatTime(lastPosition)}`);
+    });
+
+    function triggerWatchHistorySave() {
+      // Throttle saving history to SQLite every 8 seconds
+      if (watchHistoryThrottleTimer) return;
+      
+      watchHistoryThrottleTimer = setTimeout(async () => {
+        watchHistoryThrottleTimer = null;
+        
+        if (video.currentTime > 5 && video.duration) {
+          try {
+            await fetch('/api/watch-history', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                user_id: parseInt(userId),
+                platform: platform,
+                drama_id: dramaId,
+                episode_id: episodeId,
+                position: video.currentTime
+              })
+            });
+            console.log("Watch progress saved to SQLite DB: " + video.currentTime);
+          } catch (e) {
+            console.error("Gagal menyimpan watch history ke server", e);
+          }
+        }
+      }, 8000);
+    }
+    async function createNobarFromPlayer() {
+      const userToken = '{{ token }}' || urlParams.get('token') || '';
+      if (!userToken) {
+        alert('Fitur Nobar memerlukan token akses. Silakan buka player dari bot Telegram.');
+        return;
+      }
+      if (!confirm('Apakah Anda ingin membuat Room Nobar baru untuk episode ini dan beralih ke sana?')) {
+        return;
+      }
+      
+      spinner.classList.remove('hidden');
+      try {
+        const response = await fetch(`/api/rooms/create?token=${encodeURIComponent(userToken)}`, { method: 'POST' });
+        if (!response.ok) throw new Error("HTTP error " + response.status);
+        const data = await response.json();
+        if (data.room_url) {
+          window.location.href = data.room_url;
+        } else {
+          throw new Error("Missing room_url");
+        }
+      } catch (e) {
+        console.error("Failed to create room:", e);
+        alert("Gagal membuat Room Nobar: " + e.message);
+      } finally {
+        spinner.classList.add('hidden');
+      }
+    }
+  </script>
+</body>
+</html>

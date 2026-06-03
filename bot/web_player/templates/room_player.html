@@ -1,0 +1,124 @@
+{% include "player.html" %}
+
+<script>
+  (function setupRoomSync() {
+    const roomCode = "{{ room_code }}";
+    const roomToken = "{{ token }}";
+    const isHost = {{ "true" if is_host else "false" }};
+    const isAdminOrOwner = {{ "true" if is_admin_or_owner else "false" }};
+    const initialRoomTime = parseFloat("{{ initial_time|default(0) }}") || 0;
+    const roomsListUrl = "{{ rooms_list_url }}";
+    const videoEl = document.getElementById("player-video");
+    if (!roomCode || !roomToken || !videoEl) return;
+
+    let socket = null;
+    let applyingRemote = false;
+    let lastSyncSent = 0;
+
+    function sendRoomEvent(event, extra = {}) {
+      if (!socket || socket.readyState !== WebSocket.OPEN) return;
+      socket.send(JSON.stringify({
+        event,
+        time: videoEl.currentTime || 0,
+        ...extra
+      }));
+    }
+
+    function applyRemoteTime(time) {
+      const nextTime = parseFloat(time);
+      if (!Number.isFinite(nextTime)) return;
+      if (Math.abs((videoEl.currentTime || 0) - nextTime) > 1.5) {
+        videoEl.currentTime = nextTime;
+      }
+    }
+
+    function handleRoomEvent(data) {
+      if (!data || !data.event) return;
+
+      if (data.event === "sync_state") {
+        applyingRemote = true;
+        applyRemoteTime(data.current_time);
+        if (data.is_playing) {
+          videoEl.play().catch(() => {});
+        } else {
+          videoEl.pause();
+        }
+        applyingRemote = false;
+        return;
+      }
+
+      if (isHost && !["room_closed", "join_request"].includes(data.event)) return;
+
+      applyingRemote = true;
+      if (data.event === "play") {
+        applyRemoteTime(data.time);
+        videoEl.play().catch(() => {});
+      } else if (data.event === "pause") {
+        applyRemoteTime(data.time);
+        videoEl.pause();
+      } else if (data.event === "seek" || data.event === "sync_time") {
+        applyRemoteTime(data.time);
+      } else if (data.event === "change_episode") {
+        window.location.reload();
+      } else if (data.event === "room_closed") {
+        alert(data.reason || "Room Nobar sudah ditutup.");
+        window.location.href = roomsListUrl || "/rooms";
+      } else if (data.event === "join_request" && (isHost || isAdminOrOwner)) {
+        const allow = confirm(`${data.requester_username || "User"} ingin masuk ke Room Nobar. Izinkan?`);
+        sendRoomEvent("join_request_response", {
+          request_id: data.request_id,
+          action: allow ? "accept" : "reject"
+        });
+      }
+      applyingRemote = false;
+    }
+
+    function connectRoomSocket() {
+      const proto = window.location.protocol === "https:" ? "wss" : "ws";
+      socket = new WebSocket(`${proto}://${window.location.host}/ws/room/${encodeURIComponent(roomCode)}?token=${encodeURIComponent(roomToken)}`);
+      socket.addEventListener("open", () => {
+        if (initialRoomTime > 0 && Math.abs((videoEl.currentTime || 0) - initialRoomTime) > 1.5) {
+          videoEl.currentTime = initialRoomTime;
+        }
+        sendRoomEvent("get_sync_state");
+      });
+      socket.addEventListener("message", (event) => {
+        try {
+          handleRoomEvent(JSON.parse(event.data));
+        } catch (err) {
+          console.warn("Room event tidak valid", err);
+        }
+      });
+      socket.addEventListener("close", () => {
+        setTimeout(connectRoomSocket, 2500);
+      });
+    }
+
+    connectRoomSocket();
+
+    if (isHost) {
+      videoEl.addEventListener("play", () => {
+        if (!applyingRemote) sendRoomEvent("play");
+      });
+      videoEl.addEventListener("pause", () => {
+        if (!applyingRemote) sendRoomEvent("pause");
+      });
+      videoEl.addEventListener("seeked", () => {
+        if (!applyingRemote) sendRoomEvent("seek");
+      });
+      videoEl.addEventListener("timeupdate", () => {
+        const now = Date.now();
+        if (!applyingRemote && now - lastSyncSent > 8000) {
+          lastSyncSent = now;
+          sendRoomEvent("sync_time");
+        }
+      });
+    }
+
+    window.addEventListener("beforeunload", () => {
+      if (socket && socket.readyState === WebSocket.OPEN) {
+        socket.close();
+      }
+    });
+  })();
+</script>

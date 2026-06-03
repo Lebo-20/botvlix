@@ -1,0 +1,36 @@
+# Banned Words Config File
+# Add one word per line. Lines starting with # are ignored.
+
+anjing
+babi
+monyet
+bangsat
+kontol
+memek
+ngentot
+peler
+jembut
+goblok
+tolol
+bgst
+kntl
+pantek
+itil
+bajingan
+asu
+lonte
+pecun
+fuck
+shit
+bitch
+asshole
+cunt
+dick
+pussy
+bastard
+crap
+whore
+faggot
+nigger
+motherfuck
+cock

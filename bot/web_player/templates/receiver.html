@@ -1,0 +1,93 @@
+Created At: 2026-05-30T18:22:39Z
+Completed At: 2026-05-30T18:22:39Z
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PERSONAL STREAMING & TV CAST RECEIVER</title>
+    
+    <!-- Premium Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Outfit:wght@400;600;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Plyr CSS & JS -->
+    <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+    <script src="https://cdn.plyr.io/3.7.8/plyr.js"></script>
+    <!-- HLS.js -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+    <style>
+        :root {
+            --bg-color: #080710;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --border-glow: rgba(255, 255, 255, 0.1);
+            --primary-glow: #3a86ff;
+            --accent-glow: #ff007f;
+            --accent-green: #2ecc71;
+            --text-main: #ffffff;
+            --text-sub: #b3b3b3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            po
+<truncated 25850 bytes>
+rlay.style.textShadow = shadowVal;
+                }
+            }
+        }
+
+        // Web Audio system sound
+        function playSystemBeep() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // First Note
+                const osc1 = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc1.connect(gain);
+                gain.connect(ctx.destination);
+                osc1.type = "sine";
+                osc1.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                osc1.start(ctx.currentTime);
+                osc1.stop(ctx.currentTime + 0.3);
+
+                // Second Note (Higher pitch, success vibe)
+                setTimeout(() => {
+                    const osc2 = ctx.createOscillator();
+                    const gain2 = ctx.createGain();
+                    osc2.connect(gain2);
+                    gain2.connect(ctx.destination);
+                    osc2.type = "sine";
+                    osc2.frequency.setValueAtTime(659.25, ctx.currentTime); // E5
+                    gain2.gain.setValueAtTime(0.1, ctx.currentTime);
+                    gain2.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+                    osc2.start(ctx.currentTime);
+                    osc2.stop(ctx.currentTime + 0.4);
+                }, 150);
+            } catch (e) {
+                console.log("Audio play blocked by browser autoplay policy.");
+            }
+        }
+
+        window.onload = initReceiver;
+    </script>
+</body>
+</html>
+
+The above content shows the entire, complete file contents of the requested file.

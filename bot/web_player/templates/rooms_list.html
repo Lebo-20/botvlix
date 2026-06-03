@@ -1,0 +1,84 @@
+Created At: 2026-05-31T13:23:41Z
+Completed At: 2026-05-31T13:23:41Z
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎬 List Room Nobar – Veraflix</title>
+  <meta name="description" content="Temukan room nobar aktif dan bergabung menonton bersama teman." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0a0b12;
+      --surface:  #12141f;
+      --glass:    rgba(255,255,255,0.045);
+      --glass2:   rgba(255,255,255,0.08);
+      --border:   rgba(255,255,255,0.09);
+      --accent:   #7c5cfc;
+      --accent2:  #a78bfa;
+      --green:    #22c55e;
+      --red:      #ef4444;
+      --yellow:   #f59e0b;
+      --text:     #e8e9f3;
+      --muted:    #7a7e9a;
+      --card-r:   18px;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* ─── Header ─── */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10,11,18,0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+     
+<truncated 27095 bytes>
+tElementById('codeModal').addEventListener('click', function(e) {
+      if (e.target === this) closeCodeModal();
+    });
+
+    // ── Join Request Flow ────────────────────────────────
+    async function requestJoin(roomCode) {
+      if (!USER_TOKEN) { openCodeModal(); return; }
+
+      // Disable button
+      const btn = document.getElementById('btn-join-' + roomCode);
+      if (btn) { btn.disabled = true; btn.textContent = '\u23f3 Meminta...'; }
+
+      try {
+        const res = await fetch(`/api/rooms/${roomCode}/request?token=${encodeURIComponent(USER_TOKEN)}`, {
+          method: 'POST'
+        });
+        const data = await res.json();
+
+        if (res.status === 403) {
+          showResult('error', '\u274c', 'Token Tidak Valid', 'Buka link dari bot Telegram untuk bergabung.');
+          if (btn) { btn.disabled = false; btn.textContent = '\ud83d\udeba Request Join'; }
+          return;
+        }
+        if (res.status === 404) {
+          showResult('error', '\ud83d\udd0d', 'Room Tidak Ditemukan', 'Room sudah tidak aktif atau kode salah.');
+          if (btn) { btn.disabled = false; btn.textContent = '\ud83d\udeba Request Join'; }
+          return;
+        }
+        // Admin bypass — server returned accepted immediately
+        if (data.status === 'accepted' && data.join_url) {
+          IS_ADMIN = true;
+          if (btn) { btn.disabled = false; btn.textContent = '\ud83d\udeba Request Join'; }
+          showResult('accepted', '\ud83c�', 'Akses Diterima!', 'Kamu masuk sebagai Admin. Sedang diarahkan...', data.join_url);
+          setTimeout(() => { window.location.href = data.join_url; }, 1800);
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

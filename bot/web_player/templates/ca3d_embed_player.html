@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>{{ title }}</title>
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { min-height:100vh; background:#030712; color:#fff; font-family:Arial,sans-serif; display:flex; flex-direction:column; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px; background:#080d16; border-bottom:1px solid rgba(255,255,255,.08); }
+    .title { min-width:0; }
+    h1 { font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    p { color:#94a3b8; font-size:11px; margin-top:3px; }
+    select, button { min-height:34px; border:1px solid rgba(255,255,255,.12); border-radius:999px; background:#111827; color:#fff; padding:0 10px; font-weight:700; }
+    .frame-wrap { position:relative; flex:1; background:#000; }
+    iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; }
+    .empty { display:grid; place-items:center; height:100%; color:#94a3b8; padding:20px; text-align:center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title"><h1>{{ title }}</h1><p>Episode {{ episode }}</p></div>
+    <select id="serverSelect"></select>
+  </header>
+  <div class="frame-wrap" id="frameWrap"></div>
+  <script>
+    const sources = {{ sources_json | safe }};
+    const frameWrap = document.getElementById('frameWrap');
+    const select = document.getElementById('serverSelect');
+    function renderOptions() {
+      select.innerHTML = '';
+      sources.forEach((src, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = src.name || `Server ${idx + 1}`;
+        select.appendChild(opt);
+      });
+      select.style.display = sources.length > 1 ? 'block' : 'none';
+    }
+    function loadSource(idx) {
+      const src = sources[idx];
+      if (!src || !src.url) {
+        frameWrap.innerHTML = '<div class="empty">Source video tidak tersedia.</div>';
+        return;
+      }
+      frameWrap.innerHTML = `<iframe src="${String(src.url).replace(/"/g, '&quot;')}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>`;
+    }
+    select.addEventListener('change', () => loadSource(Number(select.value)));
+    renderOptions();
+    loadSource(0);
+  </script>
+</body>
+</html>

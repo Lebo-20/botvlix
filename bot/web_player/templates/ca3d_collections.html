@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Donghua Indo - CA3D Premium</title>
+  
+  <!-- Premium Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg: #050811;
+      --surface: rgba(13, 20, 38, 0.6);
+      --surface-hover: rgba(22, 34, 64, 0.75);
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #00d2ff;
+      --accent-glow: rgba(0, 210, 255, 0.15);
+      --text: #ffffff;
+      --text-muted: #8c9cb5;
+      --gold: #fbbf24;
+      --purple: #c084fc;
+      --radius: 16px;
+      --font-outfit: 'Outfit', sans-serif;
+      --font-inter: 'Inter', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) var(--bg);
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(0, 210, 255, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(192, 132, 252, 0.05) 0%, transparent 40%);
+      color: var(--text);
+      font-family: var(--font-inter);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 60px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .brand-title {
+      font-family: var(--font-outfit);
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+
+    /* Layout & Header */
+    header {
+      background: rgba(5, 8, 17, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-top {
+      padding: 14px 20px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .brand-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px rgba(0, 210, 255, 0.3);
+    }
+
+    .brand-icon i {
+      color: #030712;
+      font-size: 16px;
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(to right, #fff, #b2ebf2);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-subtitle {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 1px;
+    }
+
+    /* Nav Tabs */
+    .nav-tabs {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 0 20px 12px;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-family: var(--font-outfit);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.15);
+      background: var(--surface-hover);
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Search Section */
+    .search-section {
+      margin-bottom: 20px;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 16px 12px 46px;
+      border-radius: 30px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.25s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+      background: var(--surface-hover);
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Filters Section */
+    .filters-section {
+      background: rgba(13, 20, 38, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 20px;
+    }
+
+    .filter-group {
+      margin-bottom: 12px;
+    }
+    .filter-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .filter-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      padding-left: 4px;
+    }
+
+    .chips-container {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chips-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.22s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.2);
+      background: var(--surface-hover);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 600px) {
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 18px;
+      }
+    }
+
+    /* Card */
+    .card {
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .poster-wrap {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: #0b0f19;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .poster-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s ease;
+    }
+
+    .card:hover .poster-wrap img {
+      transform: scale(1.06);
+    }
+
+    .badge-rating {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      z-index: 2;
+    }
+
+    .badge-views {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      color: var(--text);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      z-index: 2;
+    }
+
+    .badge-status {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(0, 210, 255, 0.85);
+      color: #000;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      z-index: 2;
+    }
+    .badge-status.complete {
+      background: #10b981;
+      color: #fff;
+    }
+
+    .card-info {
+      padding: 8px 2px 2px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.2s;
+    }
+
+    .card:hover .card-title {
+      color: var(--accent);
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 10px;
+      margin-top: 3px;
+    }
+
+    /* Pagination */
+    .pagination-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    .pag-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      min-width: 40px;
+      text-align: center;
+    }
+
+    .pag-btn:hover:not(:disabled) {
+      border-color: rgba(255, 255, 255, 0.2);
+      background: var(--surface-hover);
+    }
+
+    .pag-btn.active {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .pag-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      padding: 16px;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-container {
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 30px var(--accent-glow);
+      transform: scale(0.9);
+      transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .modal-overlay.active .modal-container {
+      transform: scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: rotate(90deg);
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .modal-header-section {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .modal-poster {
+      width: 110px;
+      aspect-ratio: 2 / 3;
+      border-radius: 12px;
+      object-fit: cover;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      flex-shrink: 0;
+    }
+
+    .modal-details {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .modal-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .meta-badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: var(--text-muted);
+    }
+
+    .meta-badge.accented {
+      color: var(--accent);
+      border-color: rgba(0, 210, 255, 0.2);
+      background: rgba(0, 210, 255, 0.05);
+    }
+
+    .modal-synopsis {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .episodes-section {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      margin-top: 10px;
+    }
+
+    .episodes-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .episodes-title i {
+      color: var(--accent);
+    }
+
+    .episode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+      gap: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .ep-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 0;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .ep-btn:hover {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+      transform: scale(1.05);
+      box-shadow: 0 4px 10px var(--accent-glow);
+    }
+
+    /* Screen loader */
+    .loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 17, 0.85);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      gap: 12px;
+    }
+
+    .loader-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(0, 210, 255, 0.1);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .loader-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state i {
+      font-size: 32px;
+      margin-bottom: 12px;
+      opacity: 0.3;
+    }
+
+    @media (max-width: 480px) {
+      .modal-header-section {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .modal-poster {
+        width: 90px;
+      }
+      .modal-meta {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Screen Loader -->
+  <div class="loader-overlay" id="screenLoader">
+    <div class="spinner"></div>
+    <div class="loader-text" id="loaderText">Memuat data...</div>
+  </div>
+
+  <header>
+    <div class="header-top">
+      <div class="brand-container">
+        <div class="brand-icon">
+          <i class="fa-solid fa-dragon"></i>
+        </div>
+        <div class="brand-title-wrap">
+          <span class="brand-title">DONGHUA INDO</span>
+          <span class="brand-subtitle">CA3D Web Katalog</span>
+        </div>
+      </div>
+    </div>
+    <nav class="nav-tabs" id="navTabs"></nav>
+  </header>
+
+  <div class="container">
+    <!-- Search -->
+    <div class="search-section">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" placeholder="Cari judul donghua..." autocomplete="off">
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-section">
+      <div class="filter-group">
+        <div class="filter-label">Status</div>
+        <div class="chips-container" id="statusChips"></div>
+      </div>
+      
+      <div class="filter-group" id="scheduleBox" style="display:none">
+        <div class="filter-label" style="margin-top: 6px;">Jadwal Rilis</div>
+        <div class="chips-container" id="dayChips"></div>
+      </div>
+    </div>
+
+    <!-- Grid -->
+    <div class="grid" id="grid">
+      <!-- Loaded dynamically -->
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-bar" id="paginationBar" style="display: none;">
+      <!-- Loaded dynamically -->
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="detailModal" onclick="if(event.target.id==='detailModal') closeModal()">
+    <div class="modal-container">
+      <button class="modal-close" onclick="closeModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="modal-body" id="modalBody">
+        <!-- Loaded dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tabs = [
+      { id:'home', label:'Home' },
+      { id:'series', label:'Daftar Anime' },
+      { id:'movie', label:'Movie' },
+      { id:'schedule', label:'Jadwal' },
+      { id:'bookmark', label:'Bookmark' }
+    ];
+    const statuses = [{id:'all',label:'Semua'}, {id:'Ongoing',label:'Ongoing'}, {id:'Completed',label:'Complete'}];
+    const days = ['all','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu','Random'];
+    
+    let section = new URLSearchParams(location.search).get('section') || 'home';
+    let statusFilter = new URLSearchParams(location.search).get('status') || 'all';
+    let dayFilter = new URLSearchParams(location.search).get('day') || 'all';
+    let page = 1, totalPages = 1, searchQuery = '', currentCover = '', currentDramaTitle = '';
+    let currentPlayMode = 'normal';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTabs(); 
+      renderStatus(); 
+      renderDays(); 
+      loadData();
+      
+      let timer;
+      document.getElementById('searchInput').addEventListener('input', e => {
+        clearTimeout(timer); 
+        searchQuery = e.target.value.trim();
+        timer = setTimeout(() => { page = 1; loadData(); }, 350);
+      });
+    });
+
+    function esc(v){ 
+      return String(v || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c])); 
+    }
+    
+    function showLoader(show, text = 'Memuat katalog...') { 
+      document.getElementById('loaderText').textContent = text;
+      document.getElementById('screenLoader').classList.toggle('active', show); 
+    }
+
+    function renderTabs(){
+      const box = document.getElementById('navTabs'); 
+      box.innerHTML = '';
+      tabs.forEach(t => {
+        const b = document.createElement('button');
+        b.textContent = t.label; 
+        b.className = 'nav-btn' + (section === t.id ? ' active' : '');
+        b.onclick = () => { section = t.id; page = 1; renderTabs(); renderDays(); loadData(); };
+        box.appendChild(b);
+      });
+    }
+
+    function renderStatus(){
+      const box = document.getElementById('statusChips'); 
+      box.innerHTML = '';
+      statuses.forEach(s => {
+        const b = document.createElement('button');
+        b.className = 'chip' + (statusFilter === s.id ? ' active' : '');
+        b.textContent = s.label;
+        b.onclick = () => { statusFilter = s.id; page = 1; renderStatus(); loadData(); };
+        box.appendChild(b);
+      });
+    }
+
+    function renderDays(){
+      document.getElementById('scheduleBox').style.display = section === 'schedule' ? 'block' : 'none';
+      const box = document.getElementById('dayChips'); 
+      box.innerHTML = '';
+      days.forEach(d => {
+        const b = document.createElement('button');
+        b.className = 'day chip' + (dayFilter === d ? ' active' : '');
+        b.textContent = d === 'all' ? 'Semua' : d;
+        b.onclick = () => { dayFilter = d; page = 1; renderDays(); loadData(); };
+        box.appendChild(b);
+      });
+    }
+
+    function getBookmarks(){
+      try { return JSON.parse(localStorage.getItem('ca3d_bookmarks') || '[]'); } catch { return []; }
+    }
+    
+    function setBookmarks(items){ 
+      localStorage.setItem('ca3d_bookmarks', JSON.stringify(items)); 
+    }
+    
+    function toggleBookmark(item){
+      const items = getBookmarks();
+      const id = String(item.id || item.collection_id);
+      const isBookmarked = items.some(x => String(x.id) === id);
+      const next = isBookmarked ? items.filter(x => String(x.id) !== id) : [item, ...items];
+      setBookmarks(next); 
+      
+      // Update details modal bookmark button state visual instantly
+      const btn = document.getElementById('btn-bookmark-modal');
+      if (btn) {
+        if (!isBookmarked) {
+          btn.innerHTML = `<i class="fa-solid fa-bookmark"></i> Di-Bookmark`;
+          btn.classList.add('active');
+        } else {
+          btn.innerHTML = `<i class="fa-regular fa-bookmark"></i> Bookmark`;
+          btn.classList.remove('active');
+        }
+      }
+      
+      if (section === 'bookmark') renderGrid(next);
+    }
+
+    async function loadData(){
+      showLoader(true, 'Memuat katalog donghua...');
+      try {
+        let data;
+        if (section === 'bookmark') {
+          data = { collections: getBookmarks(), total: getBookmarks().length };
+        } else if (searchQuery) {
+          data = await fetch(`/api/ca3d/search?q=${encodeURIComponent(searchQuery)}`).then(r => r.json());
+          data.collections = data.results || [];
+        } else {
+          data = await fetch(`/api/ca3d/home?section=${section}&status=${encodeURIComponent(statusFilter)}&day=${encodeURIComponent(dayFilter)}&page=${page}&count=24`).then(r => r.json());
+        }
+        
+        const items = data.collections || [];
+        totalPages = Math.max(1, Math.ceil((data.total || data.total_available || items.length) / 24));
+        if (data.has_more) totalPages = Math.max(totalPages, page + 1);
+        
+        renderGrid(items); 
+        renderPagination();
+      } catch (e) {
+        document.getElementById('grid').innerHTML = '<div class="empty-state"><i class="fa-solid fa-circle-exclamation" style="color:red"></i><p>Gagal memuat katalog.</p></div>';
+        document.getElementById('paginationBar').style.display = 'none';
+      } finally { 
+        showLoader(false); 
+      }
+    }
+
+    function renderGrid(items){
+      const grid = document.getElementById('grid'); 
+      grid.innerHTML = '';
+      if (!items.length) { 
+        grid.innerHTML = '<div class="empty-state"><i class="fa-solid fa-clapperboard"></i><p>Belum ada judul ditemukan.</p></div>'; 
+        return; 
+      }
+      
+      items.forEach(item => {
+        const id = item.collection_id || item.id;
+        const rating = item.score && item.score !== 'N/A' ? item.score : '9.1';
+        const isComplete = String(item.status || '').toLowerCase() === 'completed';
+        const statusText = isComplete ? 'Complete' : 'Ongoing';
+        
+        const card = document.createElement('div'); 
+        card.className = 'card'; 
+        card.onclick = () => showDetail(id);
+        card.innerHTML = `
+          <div class="poster-wrap">
+            <span class="badge-views"><i class="fa-solid fa-eye"></i> ${esc(item.views || 0)}</span>
+            <span class="badge-rating"><i class="fa-solid fa-star"></i> ${rating}</span>
+            <span class="badge-status ${isComplete ? 'complete' : ''}">${statusText}</span>
+            <img src="${esc(item.cover)}" onerror="this.src='https://images.unsplash.com/photo-1536440136628-849c177e76a1'" loading="lazy">
+          </div>
+          <div class="card-info">
+            <div class="card-title" title="${esc(item.title)}">${esc(item.title)}</div>
+            <div class="card-meta">
+              <span>${esc(item.media_type === 'movie' ? 'Movie' : 'Series')}</span>
+              <span>Ep ${esc(item.latest_episode || item.total_episodes || '-')}</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderPagination(){
+      const bar = document.getElementById('paginationBar'); 
+      bar.innerHTML = '';
+      const show = totalPages > 1 && section !== 'bookmark' && !searchQuery;
+      bar.style.display = show ? 'flex' : 'none';
+      if (!show) return;
+
+      const prev = document.createElement('button'); 
+      prev.className = 'pag-btn'; 
+      prev.innerHTML = '<i class="fa-solid fa-chevron-left"></i>'; 
+      prev.disabled = page <= 1; 
+      prev.onclick = () => changePage(page - 1); 
+      bar.appendChild(prev);
+      
+      let start = Math.max(1, page - 1);
+      let end = Math.min(totalPages, page + 1);
+      if (page === 1) end = Math.min(totalPages, 3);
+      else if (page === totalPages) start = Math.max(1, totalPages - 2);
+
+      for (let i = start; i <= end; i++) {
+        const b = document.createElement('button'); 
+        b.className = 'pag-btn' + (i === page ? ' active' : ''); 
+        b.textContent = i; 
+        b.onclick = () => changePage(i); 
+        bar.appendChild(b);
+      }
+      
+      const next = document.createElement('button'); 
+      next.className = 'pag-btn'; 
+      next.innerHTML = '<i class="fa-solid fa-chevron-right"></i>'; 
+      next.disabled = page >= totalPages; 
+      next.onclick = () => changePage(page + 1); 
+      bar.appendChild(next);
+    }
+
+    function changePage(p){ 
+      page = p; 
+      loadData(); 
+      scrollTo({top:0,behavior:'smooth'}); 
+    }
+
+    async function showDetail(id){
+      showLoader(true, 'Memuat detail donghua...');
+      try {
+        const data = await fetch(`/api/ca3d/detail?id=${encodeURIComponent(id)}`).then(r => r.json());
+        const d = data.details || {}; 
+        currentCover = d.cover_vertical || '';
+        currentDramaTitle = d.name || '';
+        
+        const isComplete = String(d.status || '').toLowerCase() === 'completed';
+        const rating = d.score && d.score !== 'N/A' ? d.score : '9.1';
+        
+        const item = {id:d.id,title:d.name,cover:currentCover,status:d.status,media_type:(d.genres || []).join(',')};
+        const bookmarkItems = getBookmarks();
+        const isBookmarked = bookmarkItems.some(x => String(x.id) === String(d.id));
+
+        const eps = (d.episodes || []).map(ep => 
+          `<button class="ep-btn" onclick="playEpisode('${esc(d.id)}','${esc(ep.id)}','${esc(ep.title)}')">${esc(ep.title)}</button>`
+        ).join('');
+        
+        document.getElementById('modalBody').innerHTML = `
+          <div class="modal-header-section">
+            <img class="modal-poster" src="${esc(currentCover)}" onerror="this.src='https://images.unsplash.com/photo-1536440136628-849c177e76a1'">
+            <div class="modal-details">
+              <h2 class="modal-title">${esc(d.name)}</h2>
+              <div class="modal-meta">
+                <span class="meta-badge accented"><i class="fa-solid fa-star"></i> ${rating}</span>
+                <span class="meta-badge"><i class="fa-solid fa-film"></i> ${d.episodes ? d.episodes.length : 0} Episode</span>
+                <span class="meta-badge">${esc(isComplete ? 'Complete' : 'Ongoing')}</span>
+                <button id="btn-bookmark-modal" class="meta-badge chip ${isBookmarked ? 'active' : ''}" onclick='toggleBookmark(${JSON.stringify(item).replace(/'/g,"&#039;")})'>
+                  <i class="fa-${isBookmarked ? 'solid' : 'regular'} fa-bookmark"></i> ${isBookmarked ? 'Di-Bookmark' : 'Bookmark'}
+                </button>
+              </div>
+              <p class="modal-synopsis">${esc(d.description || 'Tidak ada deskripsi tersedia.')}</p>
+            </div>
+          </div>
+          <div class="episodes-section">
+            <div class="episodes-title">
+              <i class="fa-solid fa-circle-play"></i>
+              <span>Pilih Episode untuk Ditonton</span>
+            </div>
+            <div class="play-mode-selector" style="display: flex; gap: 8px; margin-bottom: 12px; margin-top: 6px;">
+              <button id="mode-normal-btn" class="chip active" onclick="setPlayMode('normal')"><i class="fa-solid fa-circle-play"></i> Nonton Biasa</button>
+              <button id="mode-nobar-btn" class="chip" onclick="setPlayMode('nobar')"><i class="fa-solid fa-users"></i> Mulai Nobar</button>
+            </div>
+            <div class="episode-grid">
+              ${eps || '<p style="color:var(--text-muted); font-size:11px;">Belum ada episode.</p>'}
+            </div>
+          </div>
+        `;
+        document.getElementById('detailModal').classList.add('active');
+      } catch (e) { 
+        alert('Gagal memuat detail.'); 
+      } finally { 
+        showLoader(false); 
+      }
+    }
+
+    function closeModal(){ 
+      document.getElementById('detailModal').classList.remove('active'); 
+    }
+
+    function setPlayMode(mode) {
+      currentPlayMode = mode;
+      const normalBtn = document.getElementById('mode-normal-btn');
+      const nobarBtn = document.getElementById('mode-nobar-btn');
+      if (normalBtn) normalBtn.classList.toggle('active', mode === 'normal');
+      if (nobarBtn) nobarBtn.classList.toggle('active', mode === 'nobar');
+    }
+
+    async function createNobarFromCatalog(dramaId, epId, epTitle) {
+      const userToken = new URLSearchParams(window.location.search).get('token') || '';
+      if (!userToken) {
+        alert('Fitur Nobar memerlukan token akses. Silakan buka halaman ini melalui bot Telegram.');
+        return;
+      }
+      showLoader(true, 'Menyiapkan sesi Nobar...');
+      try {
+        const coverParam = encodeURIComponent(currentCover || '');
+        const response = await fetch(`/api/rooms/create_from_catalog?token=${encodeURIComponent(userToken)}&movie_id=${encodeURIComponent(dramaId)}&episode=${encodeURIComponent(epId)}&title=${encodeURIComponent(currentDramaTitle || '')}&cover=${coverParam}&media_type=ca3d`, {
+          method: 'POST'
+        });
+        if (!response.ok) throw new Error("HTTP error " + response.status);
+        const data = await response.json();
+        if (data.room_url) {
+          window.location.href = data.room_url;
+        } else {
+          throw new Error("Missing room_url");
+        }
+      } catch (err) {
+        console.error("Failed to create nobar room:", err);
+        alert("Gagal membuat Room Nobar: " + err.message);
+      } finally {
+        showLoader(false);
+      }
+    }
+
+    async function playEpisode(id, ep, title){
+      if (currentPlayMode === 'nobar') {
+        createNobarFromCatalog(id, ep, title);
+        return;
+      }
+      
+      showLoader(true, 'Menyiapkan pemutar...');
+      try {
+        const data = await fetch(`/api/ca3d/embed-token?movie_id=${encodeURIComponent(id)}&episode=${encodeURIComponent(ep)}&title=${encodeURIComponent(title)}&cover=${encodeURIComponent(currentCover)}`).then(r => r.json());
+        window.location.href = data.watch_url;
+      } catch { 
+        alert('Gagal membuka player.'); 
+      } finally { 
+        showLoader(false); 
+      }
+    }
+  </script>
+</body>
+</html>

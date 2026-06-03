@@ -1,0 +1,97 @@
+Created At: 2026-06-01T22:36:00Z
+Completed At: 2026-06-01T22:36:01Z
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katalog Dracinema - Short Drama</title>
+  <!-- Outfit Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg: #090a0f;
+      --surface: rgba(17, 18, 27, 0.6);
+      --surface-border: rgba(255, 255, 255, 0.08);
+      --accent: #FF7735;
+      --accent-glow: rgba(255, 119, 53, 0.4);
+      --text: #ffffff;
+      --text-muted: #8b8e9f;
+      --card-r: 16px;
+      --font-outfit: 'Outfit', sans-serif;
+      --font-inter: 'Inter', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(255, 119, 53, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(168, 85, 247, 0.05) 0%, transparent 40%);
+      color: var(--text);
+      font-family: var(--font-inter);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 60px;
+    }
+
+    /* Container */
+46:
+<truncated 22401 bytes>
+tyle.display = 'none';
+        document.getElementById('emptyState').style.display = 'flex';
+        return;
+      }
+
+      grid.innerHTML = '';
+      items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'drama-card';
+        card.setAttribute('onclick', `openDetails('${item.collection_id}')`);
+        card.innerHTML = `
+          <div class="poster-container">
+            <img 
+              src="${item.cover || 'https://img.veraflix.com/cover/20250630/1751274529773_1a7cb4eecb7c88cfd3978d9f78850ad9.webp'}" 
+              class="poster-img" 
+              alt="${item.title}"
+              loading="lazy"
+            >
+            <div class="badge-rating">
+              ⭐ ${item.score || 'N/A'}
+            </div>
+          </div>
+          <div class="card-info">
+            <div class="card-title">${item.title}</div>
+            <div class="card-meta">${item.categories || 'Short Drama'}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      
+      grid.style.display = 'grid';
+    }
+
+    // 3. Open Details Drawer Modal
+    async function openDetails(colId) {
+      const modal = document.getElementById('detailModal');
+      const loader = document.getElementById('modalLoader');
+      const infoView = document.getElementById('modalDetailsView');
+      
+      // Reset view & show modal with loader
+      infoView.style.display = 'none';
+      loader.style.display = 'flex';
+      modal.classList.add('active');
+
+      try {
+        const response = await fetch(`/api/dracinema/detail?id=${colId}`);
+        if (response.status === 200) {
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

@@ -1,0 +1,2504 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TEAMDL BOT - Panel Admin Premium</title>
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg-color: #0b071e;
+      --panel-bg: rgba(20, 15, 45, 0.6);
+      --panel-border: rgba(255, 255, 255, 0.08);
+      --accent-grad: linear-gradient(135deg, #7b2cbf, #3f37c9);
+      --accent-grad-glow: linear-gradient(135deg, #9d4edd, #4895ef);
+      --accent-color: #7b2cbf;
+      --text-main: #f3f0fc;
+      --text-muted: #a59ebd;
+      --success-color: #4cc9f0;
+      --warning-color: #f72585;
+      --danger-color: #ff0055;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(123, 44, 191, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(63, 55, 201, 0.15) 0%, transparent 40%),
+        linear-gradient(rgba(11, 7, 30, 0.95), rgba(11, 7, 30, 0.95));
+      background-attachment: fixed;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Keyframes */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(123, 44, 191, 0.7); }
+      70% { transform: scale(1.02); box-shadow: 0 0 0 10px rgba(123, 44, 191, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(123, 44, 191, 0); }
+    }
+
+    /* Container & Layout */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Premium Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 25px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      margin-bottom: 25px;
+      animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand i {
+      font-size: 2rem;
+      background: var(--accent-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-text p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(76, 201, 240, 0.1);
+      border: 1px solid rgba(76, 201, 240, 0.2);
+      color: var(--success-color);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .status-badge .dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--success-color);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--success-color);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: var(--accent-grad);
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-grad-glow);
+      box-shadow: 0 4px 15px rgba(123, 44, 191, 0.4);
+    }
+
+    .btn-danger {
+      background: rgba(255, 0, 85, 0.15);
+      border: 1px solid rgba(255, 0, 85, 0.3);
+      color: #ff4d8d;
+    }
+
+    .btn-danger:hover {
+      background: rgba(255, 0, 85, 0.3);
+      box-shadow: 0 4px 15px rgba(255, 0, 85, 0.2);
+    }
+
+    /* Login Screen Glassmorphic Overlay */
+    .login-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(5, 3, 15, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease;
+    }
+
+    .login-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .login-box {
+      width: 420px;
+      background: rgba(20, 15, 45, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 40px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .login-box i.logo {
+      font-size: 3.5rem;
+      background: var(--accent-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 20px;
+    }
+
+    .login-box h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .login-box p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 30px;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-group input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .input-group input:focus {
+      border-color: var(--accent-color);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 10px rgba(123, 44, 191, 0.3);
+    }
+
+    .login-box .btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    /* Dashboard Layout Grid */
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 25px;
+      margin-bottom: 40px;
+      animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @media (max-width: 992px) {
+      .dashboard-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 20px;
+      padding: 20px 15px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      height: fit-content;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background: var(--accent-grad);
+      color: var(--text-main);
+      box-shadow: 0 4px 15px rgba(123, 44, 191, 0.3);
+    }
+
+    .nav-item i {
+      font-size: 1.1rem;
+      width: 20px;
+      text-align: center;
+    }
+
+    /* Content Area */
+    .content-area {
+      min-width: 0; /* Prevents overflow in flex/grid */
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .metric-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 20px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 4px; height: 100%;
+      background: var(--accent-grad);
+      opacity: 0.7;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .metric-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: rgba(123, 44, 191, 0.15);
+      border: 1px solid rgba(123, 44, 191, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9d4edd;
+      font-size: 1.4rem;
+    }
+
+    .metric-card.alert .metric-icon {
+      background: rgba(247, 37, 133, 0.15);
+      border-color: rgba(247, 37, 133, 0.25);
+      color: var(--warning-color);
+      animation: pulse 2s infinite;
+    }
+
+    .metric-card.alert::before {
+      background: var(--warning-color);
+    }
+
+    .metric-card.success .metric-icon {
+      background: rgba(76, 201, 240, 0.15);
+      border-color: rgba(76, 201, 240, 0.25);
+      color: var(--success-color);
+    }
+
+    .metric-card.success::before {
+      background: var(--success-color);
+    }
+
+    .metric-info h3 {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 5px;
+    }
+
+    .metric-info .value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    /* Main Panels */
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      padding: 25px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      margin-bottom: 25px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 15px;
+    }
+
+    .panel-header h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-header h2 i {
+      color: var(--accent-color);
+    }
+
+    /* Action bar controls */
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .search-input-wrapper {
+      position: relative;
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .search-input-wrapper i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .search-input-wrapper input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--panel-border);
+      color: var(--text-main);
+      padding: 10px 16px 10px 40px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .search-input-wrapper input:focus {
+      border-color: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    /* Custom Tables */
+    .table-container {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--panel-border);
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 14px 18px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--panel-border);
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      color: var(--text-main);
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-vip {
+      background: rgba(123, 44, 191, 0.15);
+      border: 1px solid rgba(123, 44, 191, 0.3);
+      color: #b566ff;
+    }
+
+    .badge-limited {
+      background: rgba(247, 37, 133, 0.15);
+      border: 1px solid rgba(247, 37, 133, 0.3);
+      color: #ff57a0;
+    }
+
+    .badge-free {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+    }
+
+    /* Modal Styling */
+    .modal {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(5, 3, 15, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    .modal.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      width: 500px;
+      background: #140f2d;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+      transform: translateY(-20px);
+      transition: all 0.3s ease;
+    }
+
+    .modal.active .modal-content {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .modal-header h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      transition: color 0.2s ease;
+    }
+
+    .modal-close:hover {
+      color: var(--text-main);
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .form-group select, .form-group input, .form-group textarea {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--panel-border);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .form-group select:focus, .form-group input:focus, .form-group textarea:focus {
+      border-color: var(--accent-color);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    /* Logs Terminal */
+    .log-terminal {
+      background: #05030f;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      height: 480px;
+      font-family: 'Courier New', Courier, monospace;
+      padding: 15px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: #00ff66;
+    }
+
+    .log-line {
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .log-line.error { color: #ff3366; }
+    .log-line.info { color: #33ccff; }
+    .log-line.warn { color: #ffcc00; }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state i {
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+      opacity: 0.4;
+    }
+
+    .empty-state p {
+      font-size: 0.85rem;
+    }
+
+    /* Card Layouts (Payments/Redeem/Sources) */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .item-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .item-card:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      padding-bottom: 10px;
+    }
+
+    .card-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .card-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 10px;
+    }
+
+    .card-actions .btn {
+      flex: 1;
+      padding: 6px;
+      font-size: 0.75rem;
+    }
+
+    /* Settings Group */
+    .settings-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .settings-row:last-child {
+      border-bottom: none;
+    }
+
+    .settings-info h3 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .settings-info p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px; right: 20px;
+      background: #160f2d;
+      border: 1px solid rgba(123, 44, 191, 0.4);
+      color: var(--text-main);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      z-index: 10000;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast.active {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast i {
+      color: var(--success-color);
+    }
+
+    .toast.error i {
+      color: var(--danger-color);
+    }
+
+    /* Switch toggles */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 26px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--panel-border);
+      transition: .3s;
+      border-radius: 34px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: var(--text-main);
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background: var(--accent-grad);
+      border-color: transparent;
+    }
+
+    input:focus + .slider {
+      box-shadow: 0 0 1px var(--accent-color);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(24px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Overlay -->
+  <div id="login-overlay" class="login-overlay">
+    <div class="login-box">
+      <i class="fa-solid fa-shield-halved logo"></i>
+      <h2>ADMIN SECURE ACCESS</h2>
+      <p>Sila masukkan kode otorisasi untuk mengakses Panel Admin Premium.</p>
+      
+      <div class="input-group">
+        <label for="admin-passcode">Kode Otorisasi (Passcode)</label>
+        <input type="password" id="admin-passcode" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      
+      <button class="btn btn-primary" onclick="attemptLogin()">
+        <i class="fa-solid fa-lock-open"></i> MASUK PANEL
+      </button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <i class="fa-solid fa-shield-halved"></i>
+        <div class="brand-text">
+          <h1>TEAMDL PANEL</h1>
+          <p>Sistem Manajemen Bot Telegram Premium</p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <div class="status-badge">
+          <div class="dot"></div>
+          Server Online (Port 8080)
+        </div>
+        <button class="btn btn-danger" onclick="logout()">
+          <i class="fa-solid fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="dashboard-layout">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div class="nav-item active" onclick="switchTab('dashboard', this)">
+          <i class="fa-solid fa-chart-line"></i> Dashboard
+        </div>
+        <div class="nav-item" onclick="switchTab('vps', this)">
+          <i class="fa-solid fa-server"></i> Control VPS
+        </div>
+        <div class="nav-item" onclick="switchTab('payments', this)">
+          <i class="fa-solid fa-receipt"></i> Pending Bayar
+        </div>
+        <div class="nav-item" onclick="switchTab('users', this)">
+          <i class="fa-solid fa-user-gear"></i> VIP Subscriber
+        </div>
+        <div class="nav-item" onclick="switchTab('redeems', this)">
+          <i class="fa-solid fa-ticket"></i> Kode Redeem
+        </div>
+        <div class="nav-item" onclick="switchTab('broadcast', this)">
+          <i class="fa-solid fa-bullhorn"></i> Broadcast
+        </div>
+        <div class="nav-item" onclick="switchTab('sources', this)">
+          <i class="fa-solid fa-satellite-dish"></i> Grup Sumber
+        </div>
+        <div class="nav-item" onclick="switchTab('videos', this)">
+          <i class="fa-solid fa-clapperboard"></i> Perpustakaan
+        </div>
+        <div class="nav-item" onclick="switchTab('providers', this)">
+          <i class="fa-solid fa-network-wired"></i> API Providers
+        </div>
+        <div class="nav-item" onclick="switchTab('logs', this)">
+          <i class="fa-solid fa-terminal"></i> Log Konsol
+        </div>
+        <div class="nav-item" onclick="switchTab('settings', this)">
+          <i class="fa-solid fa-sliders"></i> Pengaturan
+        </div>
+      </div>
+
+      <!-- Content Area -->
+      <div class="content-area">
+        
+        <!-- Tab: Dashboard -->
+        <div id="tab-dashboard" class="tab-content active">
+          <!-- Metrics -->
+          <div class="metrics-grid">
+            <div class="metric-card alert" id="metric-pending-bayar" style="cursor: pointer;" onclick="switchTab('payments', document.querySelector('.nav-item[onclick*=payments]'))">
+              <div class="metric-icon">
+                <i class="fa-solid fa-wallet"></i>
+              </div>
+              <div class="metric-info">
+                <h3>Bayar Pending</h3>
+                <div class="value" id="stats-pending">0</div>
+              </div>
+            </div>
+            <div class="metric-card" id="metric-total-user">
+              <div class="metric-icon">
+                <i class="fa-solid fa-users"></i>
+              </div>
+              <div class="metric-info">
+                <h3>Total User</h3>
+                <div class="value" id="stats-users">0</div>
+              </div>
+            </div>
+            <div class="metric-card success" id="metric-total-video">
+              <div class="metric-icon">
+                <i class="fa-solid fa-video"></i>
+              </div>
+              <div class="metric-info">
+                <h3>Total Video</h3>
+                <div class="value" id="stats-videos">0</div>
+              </div>
+            </div>
+            <div class="metric-card" id="metric-vip-regular">
+              <div class="metric-icon">
+                <i class="fa-solid fa-gem"></i>
+              </div>
+              <div class="metric-info">
+                <h3>VIP Regular</h3>
+                <div class="value" id="stats-vip-reg">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Statistics Summary -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-cube"></i> Ringkasan Sistem Real-Time</h2>
+              <button class="btn btn-primary" onclick="loadStats()">
+                <i class="fa-solid fa-arrows-rotate"></i> Refresh
+              </button>
+            </div>
+            
+            <div class="cards-grid">
+              <div class="item-card">
+                <div class="card-top">
+                  <div class="card-title">Struktur Database</div>
+                  <i class="fa-solid fa-database" style="color: #4cc9f0;"></i>
+                </div>
+                <div class="card-meta">
+                  <span>Tipe DB: <strong>SQLite (WAL Mode)</strong></span>
+                  <span>Database File: <strong>bot_database.db</strong></span>
+                  <span>Proteksi Konten: <strong id="summary-protect">OFF</strong></span>
+                </div>
+              </div>
+              
+              <div class="item-card">
+                <div class="card-top">
+                  <div class="card-title">VIP & Redeem</div>
+                  <i class="fa-solid fa-tags" style="color: #9d4edd;"></i>
+                </div>
+                <div class="card-meta">
+                  <span>VIP Limited Aktif: <strong id="summary-vip-lim">0</strong></span>
+                  <span>Total Kode Kupon Aktif: <strong id="summary-total-redeem">0</strong></span>
+                  <span>Broadcast Berjalan: <strong id="summary-bc-active">0</strong></span>
+                </div>
+              </div>
+
+              <div class="item-card">
+                <div class="card-top">
+                  <div class="card-title">Domain Jaringan</div>
+                  <i class="fa-solid fa-globe" style="color: #ff9e00;"></i>
+                </div>
+                <div class="card-meta">
+                  <span>Domain Bot: <strong>teamdlbot.web.id</strong></span>
+                  <span>Port Server: <strong>8080</strong></span>
+                  <span>Integrasi: <strong>Mini Web App</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: VPS Control Panel -->
+        <div id="tab-vps" class="tab-content">
+          <div class="panel">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-server"></i> Control Panel VPS</h2>
+              <button class="btn btn-primary" onclick="loadVpsPanel()">
+                <i class="fa-solid fa-arrows-rotate"></i> Refresh
+              </button>
+            </div>
+
+            <div class="cards-grid">
+              <div class="item-card">
+                <div class="card-top">
+                  <div class="card-title">CONTROL PANEL - <span id="vps-name">LEBO</span></div>
+                  <span class="badge badge-vip" id="vps-status"><i class="fa-solid fa-circle"></i> RUNNING</span>
+                </div>
+                <div class="card-meta">
+                  <span>Uptime: <strong id="vps-uptime">0d 0h 0m</strong></span>
+                  <span>Expired: <strong id="vps-expired">-</strong></span>
+                  <span>Host: <strong id="vps-host">server</strong></span>
+                </div>
+              </div>
+
+              <div class="item-card">
+                <div class="card-top">
+                  <div class="card-title">Resources</div>
+                  <i class="fa-solid fa-gauge-high" style="color: #4cc9f0;"></i>
+                </div>
+                <div class="card-meta">
+                  <span>RAM: <strong id="vps-ram-text">0GB / 0GB (0%)</strong></span>
+                  <div style="height: 8px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden;">
+                    <div id="vps-ram-bar" style="height: 100%; width: 0%; background: var(--success-color);"></div>
+                  </div>
+                  <span>CPU: <strong id="vps-cpu-text">0% of 0 Core</strong></span>
+                  <div style="height: 8px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden;">
+                    <div id="vps-cpu-bar" style="height: 100%; width: 0%; background: #9d4edd;"></div>
+                  </div>
+                  <span>Disk: <strong id="vps-disk-text">0GB / 0GB (0%)</strong></span>
+                  <div style="height: 8px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden;">
+                    <div id="vps-disk-bar" style="height: 100%; width: 0%; background: #ff9e00;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="item-card">
+                <div class="card-top">
+                  <div class="card-title">Sistem</div>
+                  <i class="fa-solid fa-microchip" style="color: #ff3366;"></i>
+                </div>
+                <div class="card-meta">
+                  <span>OS: <strong id="vps-os">-</strong></span>
+                  <span>Panel: <strong>Admin Botvlix</strong></span>
+                  <span>Mode: <strong>Live VPS Monitor</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-file-lines"></i> Log VPS & Server</h2>
+              <div style="display: flex; gap: 10px;">
+                <select id="vps-log-source" onchange="loadVpsLogs()" style="background: rgba(255,255,255,0.05); color: var(--text-main); border: 1px solid var(--panel-border); border-radius: 10px; padding: 8px 12px;">
+                  <option value="server">Server Output</option>
+                  <option value="error">Server Error</option>
+                  <option value="bot">Bot Error Log</option>
+                </select>
+                <button class="btn btn-primary" onclick="loadVpsLogs()">
+                  <i class="fa-solid fa-arrows-rotate"></i> Refresh Log
+                </button>
+              </div>
+            </div>
+            <div class="log-terminal" id="vps-log-output"></div>
+          </div>
+        </div>
+
+        <!-- Tab: Pending Payments -->
+        <div id="tab-payments" class="tab-content">
+          <div class="panel">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-receipt"></i> Konfirmasi Pembayaran Pending</h2>
+              <button class="btn btn-primary" onclick="loadPayments()">
+                <i class="fa-solid fa-arrows-rotate"></i> Refresh
+              </button>
+            </div>
+            
+            <div id="payments-list" class="cards-grid">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: VIP Users -->
+        <div id="tab-users" class="tab-content">
+          <div class="panel">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-user-gear"></i> Kelola VIP & Data Pengguna</h2>
+              <button class="btn btn-primary" onclick="openAddVipModal()">
+                <i class="fa-solid fa-user-plus"></i> Tambah VIP Baru
+              </button>
+            </div>
+            
+            <div class="controls-row">
+              <div class="search-input-wrapper">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="users-search-input" placeholder="Cari berdasarkan User ID, Nama, atau Username..." oninput="loadUsers()">
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User ID</th>
+                    <th>Nama Lengkap</th>
+                    <th>Username</th>
+                    <th>Status Akses</th>
+                    <th>VIP Regular</th>
+                    <th>VIP Limited</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-body">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Redeem Codes -->
+        <div id="tab-redeems" class="tab-content">
+          <div class="panel">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-ticket"></i> Voucher & Kode Redeem</h2>
+              <button class="btn btn-primary" onclick="openCreateRedeemModal()">
+                <i class="fa-solid fa-plus"></i> Buat Kode Voucher
+              </button>
+            </div>
+            
+            <div id="redeems-list" class="cards-grid">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Broadcast -->
+        <div id="tab-broadcast" class="tab-content">
+          <div class="panel">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-bullhorn"></i> Kirim Pengumuman (Broadcast)</h2>
+            </div>
+            
+            <div style="max-width: 700px; margin: 0 auto; padding: 20px 0;">
+              <div class="form-group">
+                <label for="bc-content">Pesan Broadcast (Mendukung Markdown)</label>
+                <textarea id="bc-content" rows="8" placeholder="Ketik pesan broadcast Anda di sini..." style="resize: vertical; font-family: inherit;"></textarea>
+              </div>
+              
+              <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px;">
+                <button class="btn btn-primary" onclick="sendBroadcast()">
+                  <i class="fa-solid fa-paper-plane"></i> Mulai Broadcast Sekarang
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Broadcast Terbaru</h2>
+            </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID BC</th>
+                    <th>Tanggal Pembuatan</th>
+                    <th>Penerima</th>
+                    <th>Sukses</th>
+                    <th>Gagal</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="broadcasts-table-body">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Source Groups -->
+        <div id="tab-sources" class="tab-content">
+          <div class="panel">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-satellite-dish"></i> Grup Sumber Video Otomatis</h2>
+              <button class="btn btn-primary" onclick="openAddSourceModal()">
+                <i class="fa-solid fa-plus"></i> Tambah Grup Sumber
+              </button>
+            </div>
+            
+            <div id="sources-list" class="cards-grid">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Video Library -->
+        <div id="tab-videos" class="tab-content">
+          <div class="panel">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-clapperboard"></i> Perpustakaan Video Terindeks</h2>
+            </div>
+            
+            <div class="controls-row">
+              <div class="search-input-wrapper">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="videos-search-input" placeholder="Cari berdasarkan Video Code atau Caption..." oninput="loadVideos()">
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Video Code</th>
+                    <th>Ukuran / Tipe</th>
+                    <th>Judul / Caption</th>
+                    <th>Tanggal Ditambahkan</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="videos-table-body">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Log Viewer -->
+        <div id="tab-logs" class="tab-content">
+          <div class="panel">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-terminal"></i> Log Konsol Bot Real-Time</h2>
+              <div style="display: flex; gap: 10px;">
+                <div class="search-input-wrapper" style="width: 250px; margin-bottom: 0;">
+                  <i class="fa-solid fa-filter"></i>
+                  <input type="text" id="logs-filter" placeholder="Filter Log..." oninput="loadLogs()">
+                </div>
+                <button class="btn btn-primary" onclick="loadLogs()">
+                  <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                </button>
+              </div>
+            </div>
+            
+            <div class="log-terminal" id="log-terminal-output">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: API Providers -->
+        <div id="tab-providers" class="tab-content">
+          <div class="panel">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-network-wired"></i> API Manager & Platform Providers</h2>
+              <button class="btn btn-primary" onclick="loadProviders()">
+                <i class="fa-solid fa-arrows-rotate"></i> Refresh
+              </button>
+            </div>
+            
+            <div style="max-width: 600px; margin-bottom: 25px;">
+              <div class="form-group" style="margin-bottom: 20px;">
+                <label for="provider-default-select">Default Provider</label>
+                <select id="provider-default-select">
+                  <option value="DW">DramaWave (Default)</option>
+                  <option value="DB">DramaBox</option>
+                  <option value="MD">MicroDrama</option>
+                  <option value="PD">PineDrama</option>
+                  <option value="ML">Melolo</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom: 20px;">
+                <label for="provider-primary-token">Primary API Token (Authorization)</label>
+                <input type="text" id="provider-primary-token" placeholder="Masukkan token API...">
+              </div>
+              <div style="display: flex; gap: 10px;">
+                <button class="btn btn-primary" onclick="saveProviderSettings()">
+                  <i class="fa-solid fa-save"></i> Simpan Konfigurasi
+                </button>
+                <button class="btn" style="background: rgba(255, 51, 102, 0.15); border: 1px solid rgba(255, 51, 102, 0.3); color: #ff3366;" onclick="clearApiCache()">
+                  <i class="fa-solid fa-trash-can"></i> Bersihkan Cache API
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-chart-bar"></i> Monitor & Statistik Provider</h2>
+            </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Provider</th>
+                    <th>Status API</th>
+                    <th>Total Request</th>
+                    <th>Total Error</th>
+                    <th>Error Rate</th>
+                    <th>Rata-rata Respon</th>
+                    <th>Request Terakhir</th>
+                  </tr>
+                </thead>
+                <tbody id="providers-table-body">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Settings -->
+        <div id="tab-settings" class="tab-content">
+          <div class="panel">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-sliders"></i> Konfigurasi Keamanan & Sistem</h2>
+            </div>
+            
+            <div class="settings-row">
+              <div class="settings-info">
+                <h3>Proteksi Salin Konten (Content Protection)</h3>
+                <p>Mencegah anggota menyimpan, meneruskan, atau screenshot konten video dari bot.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-protect-content" onchange="toggleContentProtection()">
+                <span class="slider"></span>
+              </label>
+            </div>
+            
+            <div class="settings-row">
+              <div class="settings-info">
+                <h3>Mode WAL Database SQLite</h3>
+                <p>Mengizinkan pembacaan simultan yang cepat tanpa mengunci database bot.</p>
+              </div>
+              <span class="badge badge-vip"><i class="fa-solid fa-check"></i> AKTIF</span>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-info">
+                <h3>Domain WebApp Terdaftar</h3>
+                <p>Domain kustom terdaftar untuk Mini Web App player HLS.</p>
+              </div>
+              <span class="badge badge-free">teamdlbot.web.id</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Tambah VIP -->
+  <div id="modal-vip" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-user-plus"></i> Tambah Akun VIP Baru</h3>
+        <span class="modal-close" onclick="closeModal('modal-vip')">&times;</span>
+      </div>
+      <div class="form-group">
+        <label for="vip-target-id">Telegram User ID</label>
+        <input type="number" id="vip-target-id" placeholder="Contoh: 5888747846">
+      </div>
+      <div class="form-group">
+        <label for="vip-type">Tipe VIP</label>
+        <select id="vip-type" onchange="onVipTypeChange()">
+          <option value="REGULAR">VIP REGULAR (Akses Tanpa Batas)</option>
+          <option value="LIMITED">VIP LIMITED (Akses Kuota Terbatas)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="vip-days">Durasi VIP (Hari)</label>
+        <input type="number" id="vip-days" value="30">
+      </div>
+      <div id="vip-views-wrapper" class="form-group" style="display: none;">
+        <label for="vip-views">Kuota Lihat Video VIP</label>
+        <input type="number" id="vip-views" value="10">
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+        <button class="btn" onclick="closeModal('modal-vip')">Batal</button>
+        <button class="btn btn-primary" onclick="submitAddVip()">Simpan VIP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Buat Kode Redeem -->
+  <div id="modal-redeem" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-plus"></i> Buat Kode Voucher Baru</h3>
+        <span class="modal-close" onclick="closeModal('modal-redeem')">&times;</span>
+      </div>
+      <div class="form-group">
+        <label for="redeem-code">Kode Voucher (Kosongkan Untuk Acak)</label>
+        <input type="text" id="redeem-code" placeholder="Contoh: VIPMERDEKA12" style="text-transform: uppercase;">
+      </div>
+      <div class="form-group">
+        <label for="redeem-days">Durasi VIP (Hari)</label>
+        <input type="number" id="redeem-days" value="7">
+      </div>
+      <div class="form-group">
+        <label for="redeem-views">Kuota Views (Untuk VIP Limited)</label>
+        <input type="number" id="redeem-views" value="4">
+      </div>
+      <div class="form-group">
+        <label for="redeem-max">Maksimal Penggunaan (User)</label>
+        <input type="number" id="redeem-max" value="1">
+      </div>
+      <div class="form-group">
+        <label for="redeem-expires">Masa Berlaku Kupon (Jam)</label>
+        <input type="number" id="redeem-expires" value="24">
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+        <button class="btn" onclick="closeModal('modal-redeem')">Batal</button>
+        <button class="btn btn-primary" onclick="submitCreateRedeem()">Buat Voucher</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Tambah Grup Sumber -->
+  <div id="modal-source" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-satellite-dish"></i> Tambah Grup Sumber Baru</h3>
+        <span class="modal-close" onclick="closeModal('modal-source')">&times;</span>
+      </div>
+      <div class="form-group">
+        <label for="source-chat-id">Chat ID Grup / Saluran</label>
+        <input type="number" id="source-chat-id" placeholder="Contoh: -100192837465">
+      </div>
+      <div class="form-group">
+        <label for="source-thread-id">Topic ID / Thread ID (Opsional)</label>
+        <input type="number" id="source-thread-id" placeholder="Kosongkan jika bukan forum">
+      </div>
+      <div class="form-group">
+        <label for="source-title">Nama / Judul Sumber</label>
+        <input type="text" id="source-title" placeholder="Contoh: Grup Pencari Video">
+      </div>
+      <div class="form-group">
+        <label for="source-link">Tautan Undang Grup / Saluran (Opsional)</label>
+        <input type="text" id="source-link" placeholder="https://t.me/joinchat/...">
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+        <button class="btn" onclick="closeModal('modal-source')">Batal</button>
+        <button class="btn btn-primary" onclick="submitAddSource()">Simpan Sumber</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Toast Notification -->
+  <div id="toast" class="toast">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toast-message">Operasi berhasil dilaksanakan!</span>
+  </div>
+
+  <!-- Admin Panel API Controller Script -->
+  <script>
+    let sessionToken = localStorage.getItem("teamdl_admin_token") || "";
+    let cachedStats = {};
+
+    // 1. Initial State Check
+    window.addEventListener("DOMContentLoaded", () => {
+      // Check query parameter for automatic WebApp bypass auth
+      const urlParams = new URLSearchParams(window.location.search);
+      const userIdParam = urlParams.get('user_id');
+      
+      if (userIdParam) {
+        // Attempt login automatically
+        loginWithUserId(userIdParam);
+      } else if (sessionToken) {
+        hideLoginOverlay();
+        loadAllPanels();
+      }
+    });
+
+    // Toast Alert Helpers
+    function showToast(message, isError = false) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toast-message");
+      
+      toastMsg.innerText = message;
+      if (isError) {
+        toast.classList.add("error");
+        toast.querySelector("i").className = "fa-solid fa-circle-exclamation";
+      } else {
+        toast.classList.remove("error");
+        toast.querySelector("i").className = "fa-solid fa-circle-check";
+      }
+      
+      toast.classList.add("active");
+      setTimeout(() => {
+        toast.classList.remove("active");
+      }, 3500);
+    }
+
+    // Login API Calls
+    async function loginWithUserId(userId) {
+      try {
+        const response = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: userId })
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          sessionToken = data.token;
+          localStorage.setItem("teamdl_admin_token", sessionToken);
+          hideLoginOverlay();
+          loadAllPanels();
+          showToast("Kredensial Telegram WebApp Diterima! Selamat Datang.");
+        } else {
+          showToast("ID Telegram bukan admin!", true);
+        }
+      } catch (e) {
+        showToast("Error saat otentikasi server.", true);
+      }
+    }
+
+    async function attemptLogin() {
+      const passcode = document.getElementById("admin-passcode").value;
+      if (!passcode) {
+        showToast("Sila masukkan kode sandi!", true);
+        return;
+      }
+      
+      try {
+        const response = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: passcode })
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          sessionToken = data.token;
+          localStorage.setItem("teamdl_admin_token", sessionToken);
+          hideLoginOverlay();
+          loadAllPanels();
+          showToast("Otorisasi Berhasil! Selamat datang di Panel Admin.");
+        } else {
+          showToast("Kode sandi otorisasi salah!", true);
+        }
+      } catch (e) {
+        showToast("Gagal menghubungi server.", true);
+      }
+    }
+
+    function hideLoginOverlay() {
+      document.getElementById("login-overlay").classList.add("hidden");
+    }
+
+    function logout() {
+      localStorage.removeItem("teamdl_admin_token");
+      sessionToken = "";
+      document.getElementById("login-overlay").classList.remove("hidden");
+      document.getElementById("admin-passcode").value = "";
+    }
+
+    // Modal Helpers
+    function openModal(id) {
+      document.getElementById(id).classList.add("active");
+    }
+    
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("active");
+    }
+
+    function onVipTypeChange() {
+      const type = document.getElementById("vip-type").value;
+      const viewsWrapper = document.getElementById("vip-views-wrapper");
+      if (type === "LIMITED") {
+        viewsWrapper.style.display = "block";
+      } else {
+        viewsWrapper.style.display = "none";
+      }
+    }
+
+    // Switch Panel Tabs
+    function switchTab(tabId, el) {
+      document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
+      el.classList.add("active");
+      
+      document.querySelectorAll(".tab-content").forEach(content => content.classList.remove("active"));
+      document.getElementById(`tab-${tabId}`).classList.add("active");
+      
+      // Load specific tab data when activated
+      if (tabId === 'dashboard') loadStats();
+      else if (tabId === 'vps') loadVpsPanel();
+      else if (tabId === 'payments') loadPayments();
+      else if (tabId === 'users') loadUsers();
+      else if (tabId === 'redeems') loadRedeems();
+      else if (tabId === 'broadcast') loadBroadcastHistory();
+      else if (tabId === 'sources') loadSources();
+      else if (tabId === 'videos') loadVideos();
+      else if (tabId === 'providers') loadProviders();
+      else if (tabId === 'logs') loadLogs();
+    }
+
+    // 2. Main API Operations
+    function loadAllPanels() {
+      loadStats();
+    }
+
+    // Get statistics
+    async function loadStats() {
+      try {
+        const resp = await fetch(`/api/admin/stats?token=${sessionToken}`);
+        if (!resp.ok) throw new Error("Unauthorized");
+        
+        const data = await resp.json();
+        cachedStats = data;
+        
+        document.getElementById("stats-pending").innerText = data.total_pending;
+        document.getElementById("stats-users").innerText = data.total_users;
+        document.getElementById("stats-videos").innerText = data.total_videos;
+        document.getElementById("stats-vip-reg").innerText = data.active_vip_regular;
+        
+        document.getElementById("summary-vip-lim").innerText = data.active_vip_limited;
+        document.getElementById("summary-total-redeem").innerText = data.total_redeem;
+        document.getElementById("summary-bc-active").innerText = data.processing_broadcast;
+        document.getElementById("summary-protect").innerText = data.protect_content;
+        
+        document.getElementById("toggle-protect-content").checked = (data.protect_content === "ON");
+      } catch (e) {
+        showToast("Gagal memuat statistik. Sila login kembali.", true);
+        logout();
+      }
+    }
+
+    // Toggle content protection settings
+    async function toggleContentProtection() {
+      try {
+        const resp = await fetch(`/api/admin/toggle-protection?token=${sessionToken}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          document.getElementById("summary-protect").innerText = data.protect_content;
+          showToast(`Proteksi konten berhasil diubah ke: ${data.protect_content}`);
+        } else {
+          showToast("Gagal mengubah pengaturan proteksi.", true);
+        }
+      } catch (e) {
+        showToast("Error jaringan.", true);
+      }
+    }
+
+    // Payments API
+    async function loadPayments() {
+      const container = document.getElementById("payments-list");
+      container.innerHTML = "<div class='empty-state'><i class='fa-solid fa-spinner fa-spin'></i><p>Memuat pembayaran pending...</p></div>";
+      
+      try {
+        const resp = await fetch(`/api/admin/payments?token=${sessionToken}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.length === 0) {
+            container.innerHTML = "<div class='empty-state'><i class='fa-solid fa-thumbs-up'></i><p>Tidak ada pembayaran pending saat ini!</p></div>";
+            return;
+          }
+          
+          container.innerHTML = "";
+          data.forEach(p => {
+            const dateStr = new Date(p.created_at).toLocaleString('id-ID');
+            container.innerHTML += `
+              <div class="item-card">
+                <div class="card-top">
+                  <span class="card-title">User ID: ${p.user_id}</span>
+                  <span class="badge ${p.payment_type === 'REGULAR' ? 'badge-vip' : 'badge-limited'}">
+                    VIP ${p.payment_type}
+                  </span>
+                </div>
+                <div class="card-meta">
+                  <span>Jumlah Transfer: <strong>Rp ${p.amount.toLocaleString('id-ID')}</strong></span>
+                  <span>Durasi Paket: <strong>${p.days} Hari</strong></span>
+                  <span>Tanggal Pembayaran: <strong>${dateStr}</strong></span>
+                  <span>Kode Laporan ID: <strong>#${p.id}</strong></span>
+                </div>
+                ${p.proof_file_id ? `
+                  <div style="font-size: 0.75rem; background: rgba(0,0,0,0.2); padding: 8px; border-radius: 8px;">
+                    <i class="fa-solid fa-file-image"></i> Telegram Proof ID:<br>
+                    <code style="word-break: break-all;">${p.proof_file_id}</code>
+                  </div>
+                ` : ''}
+                <div class="card-actions">
+                  <button class="btn btn-primary" onclick="approvePayment(${p.id})">
+                    <i class="fa-solid fa-circle-check"></i> Terima
+                  </button>
+                  <button class="btn btn-danger" onclick="promptRejectPayment(${p.id})">
+                    <i class="fa-solid fa-circle-xmark"></i> Tolak
+                  </button>
+                </div>
+              </div>
+            `;
+          });
+        }
+      } catch (e) {
+        showToast("Gagal memuat daftar pembayaran.", true);
+      }
+    }
+
+    async function approvePayment(paymentId) {
+      if (!confirm("Apakah Anda yakin ingin menyetujui pembayaran ini?")) return;
+      
+      try {
+        const resp = await fetch(`/api/admin/payments/approve?token=${sessionToken}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ payment_id: paymentId })
+        });
+        
+        if (resp.ok) {
+          showToast("Pembayaran berhasil disetujui! User telah dinotifikasi.");
+          loadPayments();
+          loadStats();
+        } else {
+          showToast("Gagal menyetujui pembayaran.", true);
+        }
+      } catch (e) {
+        showToast("Error jaringan.", true);
+      }
+    }
+
+    async function promptRejectPayment(paymentId) {
+      const reason = prompt("Masukkan alasan penolakan pembayaran ini:", "Bukti transfer tidak valid atau tidak lengkap.");
+      if (reason === null) return; // cancel
+      
+      try {
+        const resp = await fetch(`/api/admin/payments/reject?token=${sessionToken}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ payment_id: paymentId, reason: reason })
+        });
+        
+        if (resp.ok) {
+          showToast("Pembayaran berhasil ditolak. Alasan telah dikirim ke user.");
+          loadPayments();
+          loadStats();
+        } else {
+          showToast("Gagal memproses penolakan pembayaran.", true);
+        }
+      } catch (e) {
+        showToast("Error jaringan.", true);
+      }
+    }
+
+    // Users VIP API
+    async function loadUsers() {
+      const searchVal = document.getElementById("users-search-input").value;
+      const tbody = document.getElementById("users-table-body");
+      tbody.innerHTML = "<tr><td colspan='7' style='text-align: center;'><i class='fa-solid fa-spinner fa-spin'></i> Memuat data user...</td></tr>";
+      
+      try {
+        const resp = await fetch(`/api/admin/users?token=${sessionToken}&search=${encodeURIComponent(searchVal)}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.length === 0) {
+            tbody.innerHTML = "<tr><td colspan='7' style='text-align: center;'>Tidak ada user ditemukan.</td></tr>";
+            return;
+          }
+          
+          tbody.innerHTML = "";
+          data.forEach(u => {
+            // Determine Access Status
+            let statusBadge = `<span class="badge badge-free">FREE</span>`;
+            const now = new Date();
+            
+            if (u.vip_until && new Date(u.vip_until) > now) {
+              statusBadge = `<span class="badge badge-vip">VIP REGULAR</span>`;
+            } else if (u.vip_limited_until && new Date(u.vip_limited_until) > now) {
+              statusBadge = `<span class="badge badge-limited">VIP LIMITED</span>`;
+            }
+            
+            const vipRegDate = u.vip_until ? new Date(u.vip_until).toLocaleDateString('id-ID') : '-';
+            const vipLimDate = u.vip_limited_until ? `${new Date(u.vip_limited_until).toLocaleDateString('id-ID')} (${u.vip_limited_views}/${u.vip_limited_total_views} views)` : '-';
+            
+            tbody.innerHTML += `
+              <tr>
+                <td><strong>${u.user_id}</strong></td>
+                <td>${u.first_name || 'Tanpa Nama'}</td>
+                <td>${u.username ? '@' + u.username : '-'}</td>
+                <td>${statusBadge}</td>
+                <td>${vipRegDate}</td>
+                <td>${vipLimDate}</td>
+                <td>
+                  <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-danger" style="padding: 4px 8px; font-size: 0.75rem;" onclick="deleteVip(${u.user_id})">
+                      <i class="fa-solid fa-trash"></i> Hapus VIP
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          });
+        }
+      } catch (e) {
+        showToast("Error saat memuat data user.", true);
+      }
+    }
+
+    function openAddVipModal() {
+      openModal("modal-vip");
+      document.getElementById("vip-target-id").value = "";
+      document.getElementById("vip-days").value = "30";
+      document.getElementById("vip-views").value = "10";
+      document.getElementById("vip-type").value = "REGULAR";
+      onVipTypeChange();
+    }
+
+    async function submitAddVip() {
+      const targetId = document.getElementById("vip-target-id").value;
+      const type = document.getElementById("vip-type").value;
+      const days = document.getElementById("vip-days").value;
+      const views = document.getElementById("vip-views").value;
+      
+      if (!targetId) {
+        showToast("Telegram User ID wajib diisi!", true);
+        return;
+      }
+      
+      try {
+        const resp = await fetch(`/api/admin/users/vip?token=${sessionToken}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            target_user_id: targetId,
+            vip_type: type,
+            duration_days: days,
+            views: views
+          })
+        });
+        
+        if (resp.ok) {
+          showToast(`Berhasil menambahkan akses VIP ${type} ke User ID: ${targetId}`);
+          closeModal("modal-vip");
+          loadUsers();
+          loadStats();
+        } else {
+          showToast("Gagal menambahkan akses VIP.", true);
+        }
+      } catch (e) {
+        showToast("Error jaringan.", true);
+      }
+    }
+
+    async function deleteVip(userId) {
+      if (!confirm(`Hapus akses VIP untuk User ID: ${userId}?`)) return;
+      
+      try {
+        const resp = await fetch(`/api/admin/users/vip/delete?token=${sessionToken}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target_user_id: userId })
+        });
+        
+        if (resp.ok) {
+          showToast(`Akses VIP dibatalkan untuk User ID: ${userId}`);
+          loadUsers();
+          loadStats();
+        } else {
+          showToast("Gagal menghapus status VIP.", true);
+        }
+      } catch (e) {
+        showToast("Error jaringan.", true);
+      }
+    }
+
+    // Redeem Codes API
+    async function loadRedeems() {
+      const container = document.getElementById("redeems-list");
+      container.innerHTML = "<div class='empty-state'><i class='fa-solid fa-spinner fa-spin'></i><p>Memuat kode voucher...</p></div>";
+      
+      try {
+        const resp = await fetch(`/api/admin/redeem?token=${sessionToken}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.length === 0) {
+            container.innerHTML = "<div class='empty-state'><i class='fa-solid fa-ticket'></i><p>Tidak ada kode voucher aktif.</p></div>";
+            return;
+          }
+          
+          container.innerHTML = "";
+          data.forEach(rc => {
+            const expDate = new Date(rc.expires_at).toLocaleString('id-ID');
+            container.innerHTML += `
+              <div class="item-card">
+                <div class="card-top">
+                  <span class="card-title" style="font-family: monospace; font-size: 1.1rem; color: #4cc9f0;">${rc.code}</span>
+                  <span class="badge badge-vip">${rc.days} Hari VIP</span>
+                </div>
+                <div class="card-meta">
+                  <span>Kuota Penggunaan: <strong>${rc.max_redeems} User</strong></span>
+                  <span>Kuota Lihat Video: <strong>${rc.max_views} Views</strong></span>
+                  <span>Masa Berlaku: <strong>${expDate}</strong></span>
+                  <span>Dibuat Oleh ID: <strong>${rc.created_by}</strong></span>
+                </div>
+                <div class="card-actions">
+                  <button class="btn btn-danger" onclick="deleteRedeemCode(${rc.id})">
+                    <i class="fa-solid fa-trash"></i> Hapus Kupon
+                  </button>
+                </div>
+              </div>
+            `;
+          });
+        }
+      } catch (e) {
+        showToast("Gagal memuat kode voucher.", true);
+      }
+    }
+
+    function openCreateRedeemModal() {
+      openModal("modal-redeem");
+      document.getElementById("redeem-code").value = "";
+      document.getElementById("redeem-days").value = "7";
+      document.getElementById("redeem-views").value = "4";
+      document.getElementById("redeem-max").value = "1";
+      document.getElementById("redeem-expires").value = "24";
+    }
+
+    async function submitCreateRedeem() {
+      const code = document.getElementById("redeem-code").value;
+      const days = document.getElementById("redeem-days").value;
+      const views = document.getElementById("redeem-views").value;
+      const maxRedeem = document.getElementById("redeem-max").value;
+      const hours = document.getElementById("redeem-expires").value;
+      
+      try {
+        const resp = await fetch(`/api/admin/redeem/generate?token=${sessionToken}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            code: code,
+            days: days,
+            max_views: views,
+            max_redeems: maxRedeem,
+            expires_in_hours: hours
+          })
+        });
+        
+        if (resp.ok) {
+          const data = await resp.json();
+          showToast(`Voucher berhasil dibuat: ${data.code}`);
+          closeModal("modal-redeem");
+          loadRedeems();
+          loadStats();
+        } else {
+          showToast("Gagal membuat voucher.", true);
+        }
+      } catch (e) {
+        showToast("Error jaringan.", true);
+      }
+    }
+
+    async function deleteRedeemCode(codeId) {
+      if (!confirm("Hapus kode voucher ini?")) return;
+      
+      try {
+        const resp = await fetch(`/api/admin/redeem/delete?token=${sessionToken}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code_id: codeId })
+        });
+        if (resp.ok) {
+          showToast("Kode voucher berhasil dihapus!");
+          loadRedeems();
+          loadStats();
+        } else {
+          showToast("Gagal menghapus kode voucher.", true);
+        }
+      } catch (e) {
+        showToast("Error jaringan.", true);
+      }
+    }
+
+    // Broadcast API
+    async function sendBroadcast() {
+      const content = document.getElementById("bc-content").value.trim();
+      if (!content) {
+        showToast("Pesan broadcast kosong!", true);
+        return;
+      }
+      
+      if (!confirm("Apakah Anda yakin ingin mengirim pesan broadcast ke SELURUH user bot?")) return;
+      
+      try {
+        const resp = await fetch(`/api/admin/broadcast/create?token=${sessionToken}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content: content })
+        });
+        
+        if (resp.ok) {
+          const data = await resp.json();
+          showToast(`Broadcast #${data.broadcast_id} berhasil dimulai di background!`);
+          document.getElementById("bc-content").value = "";
+          loadBroadcastHistory();
+          loadStats();
+        } else {
+          showToast("Gagal mengirim broadcast.", true);
+        }
+      } catch (e) {
+        showToast("Error jaringan.", true);
+      }
+    }
+
+    async function loadBroadcastHistory() {
+      const tbody = document.getElementById("broadcasts-table-body");
+      tbody.innerHTML = "<tr><td colspan='6' style='text-align: center;'><i class='fa-solid fa-spinner fa-spin'></i> Memuat riwayat broadcast...</td></tr>";
+      
+      try {
+        const resp = await fetch(`/api/admin/broadcasts?token=${sessionToken}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.length === 0) {
+            tbody.innerHTML = "<tr><td colspan='6' style='text-align: center;'>Belum ada riwayat broadcast.</td></tr>";
+            return;
+          }
+          
+          tbody.innerHTML = "";
+          data.forEach(b => {
+            const dateStr = new Date(b.created_at).toLocaleString('id-ID');
+            let statusBadge = `<span class="badge badge-free">UNKNOWN</span>`;
+            if (b.status === "PENDING") {
+              statusBadge = `<span class="badge badge-free">⏳ PENDING</span>`;
+            } else if (b.status === "PROCESSING") {
+              statusBadge = `<span class="badge badge-vip">⚙️ MEMPROSES</span>`;
+            } else if (b.status === "COMPLETED") {
+              statusBadge = `<span class="badge badge-vip" style="background: rgba(76,201,240,0.1); border-color: rgba(76,201,240,0.3); color: var(--success-color);">✅ SELESAI</span>`;
+            }
+            
+            tbody.innerHTML += `
+              <tr>
+                <td>#${b.id}</td>
+                <td>${dateStr}</td>
+                <td><strong>${b.total_recipients}</strong> user</td>
+                <td style="color: var(--success-color);"><strong>${b.success_count}</strong></td>
+                <td style="color: var(--warning-color);"><strong>${b.fail_count}</strong></td>
+                <td>${statusBadge}</td>
+              </tr>
+            `;
+          });
+        }
+      } catch (e) {
+        showToast("Gagal memuat riwayat broadcast.", true);
+      }
+    }
+
+    // Source Groups API
+    async function loadSources() {
+      const container = document.getElementById("sources-list");
+      container.innerHTML = "<div class='empty-state'><i class='fa-solid fa-spinner fa-spin'></i><p>Memuat grup sumber otomatis...</p></div>";
+      
+      try {
+        const resp = await fetch(`/api/admin/sources?token=${sessionToken}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.length === 0) {
+            container.innerHTML = "<div class='empty-state'><i class='fa-solid fa-satellite-dish'></i><p>Tidak ada grup sumber video otomatis terdaftar.</p></div>";
+            return;
+          }
+          
+          container.innerHTML = "";
+          data.forEach(s => {
+            container.innerHTML += `
+              <div class="item-card">
+                <div class="card-top">
+                  <span class="card-title">${s.title}</span>
+                  <span class="badge badge-vip">${s.status}</span>
+                </div>
+                <div class="card-meta">
+                  <span>Chat ID: <strong>${s.chat_id}</strong></span>
+                  <span>Topic/Thread ID: <strong>${s.thread_id || 'Utama'}</strong></span>
+                  ${s.link ? `<span>Tautan Grup: <a href="${s.link}" target="_blank" style="color: var(--success-color); word-break: break-all;">Link</a></span>` : ''}
+                  <span>Ditambahkan: <strong>${new Date(s.created_at).toLocaleDateString('id-ID')}</strong></span>
+                </div>
+                <div class="card-actions">
+                  <button class="btn btn-danger" onclick="deleteSource(${s.id})">
+                    <i class="fa-solid fa-trash"></i> Hapus Sumber
+                  </button>
+                </div>
+              </div>
+            `;
+          });
+        }
+      } catch (e) {
+        showToast("Gagal memuat grup sumber.", true);
+      }
+    }
+
+    function openAddSourceModal() {
+      openModal("modal-source");
+      document.getElementById("source-chat-id").value = "";
+      document.getElementById("source-thread-id").value = "";
+      document.getElementById("source-title").value = "";
+      document.getElementById("source-link").value = "";
+    }
+
+    async function submitAddSource() {
+      const chatId = document.getElementById("source-chat-id").value;
+      const threadId = document.getElementById("source-thread-id").value;
+      const title = document.getElementById("source-title").value;
+      const link = document.getElementById("source-link").value;
+      
+      if (!chatId || !title) {
+        showToast("Chat ID dan Judul Sumber wajib diisi!", true);
+        return;
+      }
+      
+      try {
+        const resp = await fetch(`/api/admin/sources/add?token=${sessionToken}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: chatId,
+            thread_id: threadId,
+            title: title,
+            link: link
+          })
+        });
+        
+        if (resp.ok) {
+          showToast("Grup sumber berhasil disimpan!");
+          closeModal("modal-source");
+          loadSources();
+          loadStats();
+        } else {
+          showToast("Gagal menyimpan grup sumber.", true);
+        }
+      } catch (e) {
+        showToast("Error jaringan.", true);
+      }
+    }
+
+    async function deleteSource(sourceId) {
+      if (!confirm("Hapus grup sumber ini?")) return;
+      
+      try {
+        const resp = await fetch(`/api/admin/sources/delete?token=${sessionToken}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source_id: sourceId })
+        });
+        if (resp.ok) {
+          showToast("Grup sumber berhasil dihapus!");
+          loadSources();
+          loadStats();
+        } else {
+          showToast("Gagal menghapus grup sumber.", true);
+        }
+      } catch (e) {
+        showToast("Error jaringan.", true);
+      }
+    }
+
+    // Video Library API
+    async function loadVideos() {
+      const searchVal = document.getElementById("videos-search-input").value;
+      const tbody = document.getElementById("videos-table-body");
+      tbody.innerHTML = "<tr><td colspan='6' style='text-align: center;'><i class='fa-solid fa-spinner fa-spin'></i> Memuat perpustakaan video...</td></tr>";
+      
+      try {
+        const resp = await fetch(`/api/admin/videos?token=${sessionToken}&search=${encodeURIComponent(searchVal)}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.length === 0) {
+            tbody.innerHTML = "<tr><td colspan='6' style='text-align: center;'>Tidak ada video terindeks.</td></tr>";
+            return;
+          }
+          
+          tbody.innerHTML = "";
+          data.forEach(v => {
+            const dateStr = v.created_at ? new Date(v.created_at).toLocaleDateString('id-ID') : '-';
+            const sizeStr = v.file_size ? `${(v.file_size / (1024 * 1024)).toFixed(1)} MB` : 'N/A';
+            const captionTruncated = v.caption ? (v.caption.length > 50 ? v.caption.substring(0, 50) + '...' : v.caption) : 'Tanpa caption';
+            
+            tbody.innerHTML += `
+              <tr>
+                <td>${v.id}</td>
+                <td><code style="color: #4cc9f0; font-weight: 600;">${v.code}</code></td>
+                <td>${sizeStr} / ${v.file_type || 'VIDEO'}</td>
+                <td>${captionTruncated}</td>
+                <td>${dateStr}</td>
+                <td>
+                  <button class="btn btn-danger" style="padding: 4px 8px; font-size: 0.75rem;" onclick="deleteVideo(${v.id})">
+                    <i class="fa-solid fa-trash"></i> Hapus
+                  </button>
+                </td>
+              </tr>
+            `;
+          });
+        }
+      } catch (e) {
+        showToast("Gagal memuat perpustakaan video.", true);
+      }
+    }
+
+    async function deleteVideo(videoId) {
+      if (!confirm(`Hapus video ID: ${videoId} secara permanen dari indeks?`)) return;
+      
+      try {
+        const resp = await fetch(`/api/admin/videos/delete?token=${sessionToken}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ video_id: videoId })
+        });
+        if (resp.ok) {
+          showToast("Video berhasil dihapus dari indeks.");
+          loadVideos();
+          loadStats();
+        } else {
+          showToast("Gagal menghapus video.", true);
+        }
+      } catch (e) {
+        showToast("Error jaringan.", true);
+      }
+    }
+
+    // System Logs API
+    async function loadLogs() {
+      const filterVal = document.getElementById("logs-filter").value;
+      const terminal = document.getElementById("log-terminal-output");
+      
+      try {
+        const resp = await fetch(`/api/admin/logs?token=${sessionToken}&search=${encodeURIComponent(filterVal)}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          let lines = Array.isArray(data) ? data : String(data.logs || '').split('\n').filter(Boolean);
+          if (filterVal) {
+            const needle = filterVal.toLowerCase();
+            lines = lines.filter(l => l.toLowerCase().includes(needle));
+          }
+          terminal.innerHTML = "";
+          
+          if (lines.length === 0) {
+            terminal.innerHTML = "<div class='log-line'>Log kosong atau filter tidak cocok.</div>";
+            return;
+          }
+          
+          lines.forEach(l => {
+            let typeClass = "";
+            if (l.includes(" - ERROR - ")) typeClass = "error";
+            else if (l.includes(" - WARNING - ")) typeClass = "warn";
+            else if (l.includes(" - INFO - ")) typeClass = "info";
+            
+            terminal.innerHTML += `<div class="log-line ${typeClass}">${escapeHtml(l)}</div>`;
+          });
+          
+          // Auto-scroll to bottom
+          terminal.scrollTop = terminal.scrollHeight;
+        }
+      } catch (e) {
+        showToast("Error saat mengambil log.", true);
+      }
+    }
+
+    async function loadVpsPanel() {
+      await Promise.all([loadVpsStatus(), loadVpsLogs()]);
+    }
+
+    async function loadVpsStatus() {
+      try {
+        const resp = await fetch(`/api/admin/vps/status?token=${sessionToken}`);
+        if (!resp.ok) throw new Error("Unauthorized");
+        const data = await resp.json();
+
+        document.getElementById("vps-name").innerText = data.name || "LEBO";
+        document.getElementById("vps-status").innerHTML = `<i class="fa-solid fa-circle"></i> ${data.status || "RUNNING"}`;
+        document.getElementById("vps-uptime").innerText = data.uptime || "-";
+        document.getElementById("vps-expired").innerText = data.expired || "-";
+        document.getElementById("vps-host").innerText = data.host || "server";
+        document.getElementById("vps-os").innerText = data.os || "-";
+
+        const ram = data.ram || {};
+        const cpu = data.cpu || {};
+        const disk = data.disk || {};
+        document.getElementById("vps-ram-text").innerText = `${ram.used_gb || 0}GB / ${ram.total_gb || 0}GB (${ram.percent || 0}%)`;
+        document.getElementById("vps-cpu-text").innerText = `${cpu.percent || 0}% of ${cpu.cores || 0} Core`;
+        document.getElementById("vps-disk-text").innerText = `${disk.used_gb || 0}GB / ${disk.total_gb || 0}GB (${disk.percent || 0}%)`;
+
+        document.getElementById("vps-ram-bar").style.width = `${Math.min(100, ram.percent || 0)}%`;
+        document.getElementById("vps-cpu-bar").style.width = `${Math.min(100, cpu.percent || 0)}%`;
+        document.getElementById("vps-disk-bar").style.width = `${Math.min(100, disk.percent || 0)}%`;
+      } catch (e) {
+        showToast("Gagal memuat status VPS.", true);
+      }
+    }
+
+    async function loadVpsLogs() {
+      const terminal = document.getElementById("vps-log-output");
+      const source = document.getElementById("vps-log-source").value;
+      terminal.innerHTML = "<div class='log-line'><i class='fa-solid fa-spinner fa-spin'></i> Memuat log...</div>";
+
+      try {
+        const resp = await fetch(`/api/admin/vps/logs?token=${sessionToken}&source=${encodeURIComponent(source)}&limit=220`);
+        if (!resp.ok) throw new Error("Unauthorized");
+        const data = await resp.json();
+        const lines = String(data.logs || '').split('\n').filter(Boolean);
+        terminal.innerHTML = "";
+
+        if (lines.length === 0) {
+          terminal.innerHTML = "<div class='log-line'>Log kosong.</div>";
+          return;
+        }
+
+        lines.forEach(l => {
+          let typeClass = "";
+          if (l.toLowerCase().includes("error")) typeClass = "error";
+          else if (l.toLowerCase().includes("warning")) typeClass = "warn";
+          else if (l.toLowerCase().includes("info")) typeClass = "info";
+          terminal.innerHTML += `<div class="log-line ${typeClass}">${escapeHtml(l)}</div>`;
+        });
+        terminal.scrollTop = terminal.scrollHeight;
+      } catch (e) {
+        terminal.innerHTML = "<div class='log-line error'>Gagal memuat log VPS.</div>";
+      }
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // API Providers Panel logic
+    async function loadProviders() {
+      const tbody = document.getElementById("providers-table-body");
+      tbody.innerHTML = "<tr><td colspan='7' style='text-align: center;'><i class='fa-solid fa-spinner fa-spin'></i> Memuat data provider...</td></tr>";
+      
+      try {
+        const resp = await fetch(`/api/admin/providers/stats?token=${sessionToken}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          
+          // Populate settings fields
+          document.getElementById("provider-default-select").value = data.default_provider;
+          document.getElementById("provider-primary-token").value = data.primary_api_token;
+          
+          // Populate table
+          tbody.innerHTML = "";
+          const stats = data.stats;
+          
+          // Provider details dictionary
+          const providerNames = {
+            "DW": "DramaWave",
+            "DB": "DramaBox",
+            "MD": "MicroDrama",
+            "PD": "PineDrama",
+            "ML": "Melolo"
+          };
+          
+          for (const [code, info] of Object.entries(stats)) {
+            const name = providerNames[code] || code;
+            
+            // Auto detect status - simple criteria: if last error is recent or average response time is 0 and requests > 0, check status
+            let isOnline = true;
+            if (info.total_requests > 0 && info.error_rate > 90) {
+              isOnline = false;
+            }
+            
+            const statusBadge = isOnline 
+              ? `<span class="badge badge-vip"><i class="fa-solid fa-circle-check"></i> Online</span>`
+              : `<span class="badge badge-limited" style="background: rgba(255, 51, 102, 0.15); border-color: rgba(255, 51, 102, 0.3); color: #ff3366;"><i class="fa-solid fa-circle-xmark"></i> Offline</span>`;
+              
+            const lastReq = info.last_request === "Never" ? "Tidak pernah" : new Date(info.last_request).toLocaleString('id-ID');
+            const avgResp = info.avg_response_time > 0 ? `${info.avg_response_time} ms` : "0 ms";
+            
+            tbody.innerHTML += `
+              <tr>
+                <td><strong>${name} (${code})</strong></td>
+                <td>${statusBadge}</td>
+                <td>${info.total_requests}</td>
+                <td>${info.total_errors}</td>
+                <td><span style="color: ${info.error_rate > 20 ? '#ff3366' : 'inherit'}">${info.error_rate}%</span></td>
+                <td>${avgResp}</td>
+                <td style="font-size: 0.8rem; color: var(--text-muted);">${lastReq}</td>
+              </tr>
+            `;
+          }
+        }
+      } catch (e) {
+        showToast("Error saat mengambil data provider.", true);
+      }
+    }
+
+    async function saveProviderSettings() {
+      const defaultProvider = document.getElementById("provider-default-select").value;
+      const primaryToken = document.getElementById("provider-primary-token").value;
+      
+      try {
+        const resp = await fetch(`/api/admin/providers/settings?token=${sessionToken}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            default_provider: defaultProvider,
+            primary_api_token: primaryToken
+          })
+        });
+        
+        if (resp.ok) {
+          showToast("Konfigurasi API Providers berhasil disimpan!");
+          loadProviders();
+        } else {
+          showToast("Gagal menyimpan konfigurasi.", true);
+        }
+      } catch (e) {
+        showToast("Error jaringan.", true);
+      }
+    }
+
+    async function clearApiCache() {
+      if (!confirm("Apakah Anda yakin ingin menghapus seluruh cache respons API? Hal ini dapat memperlambat respon pencarian awal.")) {
+        return;
+      }
+      
+      try {
+        const resp = await fetch(`/api/admin/providers/settings?token=${sessionToken}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clear_cache: true })
+        });
+        
+        if (resp.ok) {
+          showToast("Semua cache API berhasil dibersihkan!");
+        } else {
+          showToast("Gagal membersihkan cache.", true);
+        }
+      } catch (e) {
+        showToast("Error jaringan.", true);
+      }
+    }
+  </script>
+
+</body>
+</html>
